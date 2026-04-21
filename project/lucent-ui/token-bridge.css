@@ -1,0 +1,282 @@
+/**
+ * Unravel × Lucent UI — Token Bridge
+ *
+ * Maps every --lucent-* CSS variable to the Unravel semantic token system.
+ * Import this file AFTER colors_and_type.css and BEFORE any Lucent component styles.
+ *
+ * How it works:
+ *   colors_and_type.css  → defines all Unravel semantic tokens
+ *   token-bridge.css     → aliases --lucent-* → Unravel tokens  (this file)
+ *   Lucent components    → read --lucent-* variables → automatically branded
+ *
+ * What you get for free:
+ *   ✓ All 9 brand presets cascade automatically via data-brand
+ *   ✓ Dark mode cascades automatically via data-theme="dark"
+ *   ✓ RTL works — Lucent already uses CSS logical properties
+ *   ✓ All 5 interaction states preserved (Lucent handles them internally)
+ *   ✓ LucentUI dark shadow protocol matches (inset top highlight, no dark drop shadows)
+ *
+ * Usage:
+ *   <link rel="stylesheet" href="path/to/colors_and_type.css">
+ *   <link rel="stylesheet" href="path/to/lucent-ui/token-bridge.css">
+ */
+
+
+/* ══════════════════════════════════════════════════════════════════
+   1. BASE BRIDGE — default mapping (Unravel brand / light mode)
+   All --lucent-* vars point at Unravel semantic tokens so dark mode
+   and brand switching cascade automatically without extra overrides.
+══════════════════════════════════════════════════════════════════ */
+:root {
+
+  /* ── Surfaces ──────────────────────────────────────────────── */
+  --lucent-navigation:         var(--surface-subtle);    /* sidebar/header chrome */
+  --lucent-bg-base:            var(--surface-default);
+  --lucent-bg-subtle:          var(--surface-subtle);
+  --lucent-bg-overlay:         rgba(0, 0, 0, 0.4);       /* scrim behind modals */
+  --lucent-surface:            var(--surface-default);   /* flat/inline components */
+  --lucent-surface-secondary:  var(--surface-subtle);    /* nested panels, striped rows */
+  --lucent-surface-raised:     var(--surface-raised);    /* dropdowns, popovers */
+  --lucent-surface-overlay:    var(--surface-overlay);   /* modals, dialogs */
+  --lucent-surface-tint:       var(--surface-subtle);    /* hue-neutral translucent tint */
+
+  /* ── Borders ───────────────────────────────────────────────── */
+  --lucent-border-default:     var(--border-default);    /* #d1d5db */
+  --lucent-border-subtle:      var(--border-subtle);     /* #e5e7eb */
+  --lucent-border-strong:      var(--border-strong);     /* #9ca3af */
+  --lucent-control-track:      var(--primitive-neutral-300); /* toggle off-track, slider unfilled */
+
+  /* ── Text ──────────────────────────────────────────────────── */
+  --lucent-text-primary:       var(--text-primary);      /* #111827 */
+  --lucent-text-secondary:     var(--text-secondary);    /* #6b7280 */
+  --lucent-text-disabled:      var(--text-disabled);     /* #9ca3af */
+  --lucent-text-inverse:       var(--text-inverse);      /* #ffffff */
+
+  /* ── Accent (brand color) ──────────────────────────────────── */
+  /* --color-brand-primary is already set per brand in colors_and_type.css.
+     Per-brand overrides below handle brands with non-purple primaries. */
+  --lucent-accent-default:     var(--color-brand-primary);
+  --lucent-accent-hover:       var(--color-brand-primary-dark);
+  --lucent-accent-subtle:      var(--primitive-purple-50);   /* #ede9ff — tint for selected rows/nav */
+  --lucent-accent-border:      var(--border-focus);          /* focus rings, active underlines */
+  --lucent-accent-fg:          var(--color-brand-on-primary); /* text on accent-filled surfaces */
+
+  /* ── Status: success ───────────────────────────────────────── */
+  --lucent-success-default:    var(--color-success);
+  --lucent-success-subtle:     var(--color-success-bg);
+  --lucent-success-text:       var(--color-success);
+
+  /* ── Status: warning ───────────────────────────────────────── */
+  --lucent-warning-default:    var(--color-warning);
+  --lucent-warning-subtle:     var(--color-warning-bg);
+  --lucent-warning-text:       var(--color-warning);
+
+  /* ── Status: danger ────────────────────────────────────────── */
+  --lucent-danger-default:     var(--color-error);
+  --lucent-danger-hover:       var(--primitive-red-600);     /* #b0001e */
+  --lucent-danger-subtle:      var(--color-error-bg);
+  --lucent-danger-text:        var(--color-error);
+
+  /* ── Status: info ──────────────────────────────────────────── */
+  --lucent-info-default:       var(--color-info);
+  --lucent-info-subtle:        var(--color-info-bg);
+  --lucent-info-text:          var(--color-info);
+
+  /* ── Typography: font families ─────────────────────────────── */
+  /* --font-brand is already set per brand in colors_and_type.css — inherits automatically */
+  --lucent-font-family-base:    var(--font-brand);
+  --lucent-font-family-mono:    var(--font-mono);
+  --lucent-font-family-display: var(--font-brand);
+
+  /* ── Typography: sizes (px — breaks 14px root-size coupling) ─ */
+  --lucent-font-size-xs:    12px;   /* label-sm */
+  --lucent-font-size-sm:    13px;   /* body4 */
+  --lucent-font-size-md:    14px;   /* body3 */
+  --lucent-font-size-lg:    16px;   /* body1 */
+  --lucent-font-size-xl:    18px;   /* between body1 and h5 */
+  --lucent-font-size-2xl:   20px;   /* h4 */
+  --lucent-font-size-3xl:   24px;   /* h3 */
+
+  /* ── Typography: weights ───────────────────────────────────── */
+  --lucent-font-weight-regular:   var(--fw-regular);    /* 400 */
+  --lucent-font-weight-medium:    var(--fw-medium);     /* 500 */
+  --lucent-font-weight-semibold:  var(--fw-semibold);   /* 600 */
+  --lucent-font-weight-bold:      var(--fw-bold);       /* 700 */
+
+  /* ── Typography: line heights ──────────────────────────────── */
+  --lucent-line-height-tight:    1.25;
+  --lucent-line-height-base:     1.5;
+  --lucent-line-height-relaxed:  1.75;
+
+  /* ── Typography: letter spacing ────────────────────────────── */
+  --lucent-letter-spacing-tight:  -0.02em;
+  --lucent-letter-spacing-base:    0em;
+  --lucent-letter-spacing-wide:    0.04em;
+
+  /* ── Spacing (Unravel 4px grid) ────────────────────────────── */
+  /* Lucent's rem values at 14px root: 1=3.5px, 2=7px, 3=10.5px, 4=14px…
+     Normalized here to Unravel's 4px grid — visually equivalent. */
+  --lucent-space-0:   var(--space-none);   /*  0px */
+  --lucent-space-1:   var(--space-xs);     /*  4px  (Lucent: 3.5px) */
+  --lucent-space-2:   var(--space-sm);     /*  8px  (Lucent: 7px) */
+  --lucent-space-3:   var(--space-md);     /* 12px  (Lucent: 10.5px) */
+  --lucent-space-4:   var(--space-lg);     /* 16px  (Lucent: 14px) */
+  --lucent-space-5:   var(--space-xl);     /* 20px  (Lucent: 17.5px) */
+  --lucent-space-6:   var(--space-2xl);    /* 24px  (Lucent: 21px) */
+  --lucent-space-8:   var(--space-3xl);    /* 32px  (Lucent: 28px) */
+  --lucent-space-10:  var(--space-4xl);    /* 40px  (Lucent: 35px) */
+  --lucent-space-12:  var(--space-5xl);    /* 48px  (Lucent: 42px) */
+  --lucent-space-16:  var(--space-6xl);    /* 64px  (Lucent: 56px) */
+  --lucent-space-20:  var(--space-7xl);    /* 80px  (Lucent: 70px) */
+  --lucent-space-24:  var(--space-8xl);    /* 96px  (Lucent: 84px) */
+
+  /* ── Radius ────────────────────────────────────────────────── */
+  /* Critical: --lucent-radius-lg is used for BOTH buttons and inputs in Lucent.
+     Mapping to --radius-button-lg is correct because Unravel sets
+     --radius-button-lg = --radius-input per brand — they're always equal. */
+  --lucent-radius-none:  var(--radius-none);        /*    0px */
+  --lucent-radius-sm:    var(--radius-xs);           /*    4px */
+  --lucent-radius-md:    var(--radius-sm);           /*    6px */
+  --lucent-radius-lg:    var(--radius-button-lg);    /* brand-aware: 12px default, pill, 4px, 32px */
+  --lucent-radius-xl:    var(--radius-card);         /* brand-aware card radius */
+  --lucent-radius-full:  var(--radius-full);         /* 9999px */
+
+  /* ── Shadows (light mode) ──────────────────────────────────── */
+  --lucent-shadow-none:  var(--elevation-0);   /* none */
+  --lucent-shadow-sm:    var(--elevation-1);   /* 0px 1px 2px rgba(16,24,40,0.05) */
+  --lucent-shadow-md:    var(--elevation-2);   /* 0px 6px 24px rgba(11,12,21,0.10) — cards */
+  --lucent-shadow-lg:    var(--elevation-3);   /* 0px 8px 32px rgba(11,12,21,0.12) — floating */
+  --lucent-shadow-xl:    var(--elevation-4);   /* 0px 12px 40px rgba(11,12,21,0.16) — sticky */
+
+  /* ── Motion ────────────────────────────────────────────────── */
+  --lucent-duration-fast:       100ms;
+  --lucent-duration-base:       200ms;
+  --lucent-duration-slow:       350ms;
+  --lucent-easing-default:      cubic-bezier(0.4, 0, 0.2, 1);
+  --lucent-easing-emphasized:   cubic-bezier(0.2, 0, 0, 1);
+  --lucent-easing-decelerate:   cubic-bezier(0, 0, 0.2, 1);
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   2. PER-BRAND ACCENT OVERRIDES
+   Brands with non-purple primaries need explicit --lucent-accent-*
+   values. Purple brands (Unravel, Tawuniya, EIB) inherit correctly
+   from :root — no override needed.
+══════════════════════════════════════════════════════════════════ */
+
+/* UOB — #005eb8 blue */
+[data-brand="uob"] {
+  --lucent-accent-default:  #005eb8;
+  --lucent-accent-hover:    #004b93;
+  --lucent-accent-subtle:   var(--primitive-blue-50);   /* #ccdff1 */
+  --lucent-accent-border:   #005eb8;
+  --lucent-accent-fg:       #ffffff;
+}
+
+/* EIB — #461e57 deep purple */
+[data-brand="eib"] {
+  --lucent-accent-default:  #461e57;
+  --lucent-accent-hover:    #341443;
+  --lucent-accent-subtle:   #f0eaf3;
+  --lucent-accent-border:   #461e57;
+  --lucent-accent-fg:       #ffffff;
+}
+
+/* DIB — #153e35 teal */
+[data-brand="dib"] {
+  --lucent-accent-default:  #153e35;
+  --lucent-accent-hover:    #0e2a24;
+  --lucent-accent-subtle:   #e4edeb;
+  --lucent-accent-border:   #153e35;
+  --lucent-accent-fg:       #ffffff;
+}
+
+/* Amex — #006fcf blue */
+[data-brand="amex"] {
+  --lucent-accent-default:  #006fcf;
+  --lucent-accent-hover:    #005eb8;
+  --lucent-accent-subtle:   #e5f0ff;
+  --lucent-accent-border:   #006fcf;
+  --lucent-accent-fg:       #ffffff;
+}
+
+/* ENBDX — #072447 navy */
+[data-brand="enbdx"] {
+  --lucent-accent-default:  #072447;
+  --lucent-accent-hover:    #051a34;
+  --lucent-accent-subtle:   #e0e7f0;
+  --lucent-accent-border:   #072447;
+  --lucent-accent-fg:       #ffffff;
+}
+
+/* Etihad — #c9a84c gold (dark theme brand) */
+[data-brand="etihad"] {
+  --lucent-accent-default:  #c9a84c;
+  --lucent-accent-hover:    #b8922e;
+  --lucent-accent-subtle:   rgba(201, 168, 76, 0.12);
+  --lucent-accent-border:   #c9a84c;
+  --lucent-accent-fg:       #0a0a0a;   /* near-black on gold = legible */
+}
+
+/* ING — #ff6200 orange */
+[data-brand="ing"] {
+  --lucent-accent-default:  #ff6200;
+  --lucent-accent-hover:    #e05500;
+  --lucent-accent-subtle:   #fff0e5;
+  --lucent-accent-border:   #ff6200;
+  --lucent-accent-fg:       #ffffff;
+  --lucent-font-family-display: var(--font-display, 'ING Display', 'ING Me', sans-serif);
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   3. DARK MODE — LucentUI Protocol
+   Most tokens cascade automatically because they point at Unravel
+   semantic vars which are already overridden in [data-theme="dark"].
+   Only tokens with hardcoded light values need explicit overrides.
+══════════════════════════════════════════════════════════════════ */
+[data-theme="dark"],
+[data-brand="etihad"] {
+
+  /* Surfaces, text, borders → cascade automatically from Unravel dark overrides */
+
+  /* Control track — lightened for dark backgrounds */
+  --lucent-control-track: rgba(255, 255, 255, 0.18);
+
+  /* Shadows — LucentUI "lit edge" protocol:
+     Replace drop shadows (invisible on dark) with inset top highlights.
+     These exact values match Lucent's own darkShadowTokens in base.ts. */
+  --lucent-shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+  --lucent-shadow-md:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 4px rgba(0, 0, 0, 0.45);
+  --lucent-shadow-lg:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 8px rgba(0, 0, 0, 0.45);
+  --lucent-shadow-xl:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   4. MISSING BRAND FONTS — NOTE
+   These brands use fonts not currently loaded in colors_and_type.css.
+   Add @font-face declarations and --font-brand overrides there when
+   the font files are available.
+
+   UOB      → Roboto (already loaded via Google Fonts as --font-ui)
+   EIB      → Open Sans (Google Fonts: fonts.googleapis.com/css2?family=Open+Sans)
+   DIB      → Neo Sans Std (licensed — requires font files)
+   ENBDX    → Plus Jakarta Sans (Google Fonts: fonts.googleapis.com/css2?family=Plus+Jakarta+Sans)
+
+   Fallback: all missing fonts degrade to Albert Sans gracefully.
+══════════════════════════════════════════════════════════════════ */
+
+/* UOB: Roboto is already loaded — wire it in as the brand font */
+[data-brand="uob"] {
+  --font-brand: 'Roboto', 'Helvetica Neue', sans-serif;
+}

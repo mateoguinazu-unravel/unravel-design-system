@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unravel Mobile UI Kit</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { height:100%; background:#111827; font-family:'Albert Sans',sans-serif; }
+body { display:flex; flex-direction:column; align-items:center; padding:20px 16px 40px; gap:16px; }
+
+.screen-nav { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+.screen-btn {
+  padding:6px 16px; border-radius:99px;
+  font-family:'Roboto',sans-serif; font-size:12px; font-weight:500;
+  border:1px solid rgba(255,255,255,.18); color:rgba(255,255,255,.55);
+  background:rgba(255,255,255,.05); cursor:pointer; transition:all .15s;
+  white-space:nowrap;
+}
+.screen-btn.active { background:#5239ed; border-color:#5239ed; color:#fff; }
+
+/* Phone chrome */
+.phone { width:393px; background:#0a0a0a; border-radius:50px; padding:12px; box-shadow:0 0 0 1px #2a2a2a,0 40px 80px rgba(0,0,0,.7),inset 0 0 0 1px #444; position:relative; flex-shrink:0; }
+.phone-inner { width:100%; height:812px; border-radius:40px; overflow:hidden; background:#fff; position:relative; }
+.phone-notch { position:absolute; top:0; left:50%; transform:translateX(-50%); width:126px; height:37px; background:#0a0a0a; border-radius:0 0 22px 22px; z-index:200; pointer-events:none; }
+.screen { width:100%; height:100%; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; position:relative; }
+.screen::-webkit-scrollbar { display:none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ── Tokens ── */
+const C = {
+  purple:'#5239ed', purpleDark:'#3611a3', purpleDeep:'#200b41', purpleLight:'#ede9ff',
+  blue:'#005eb8', blueDark:'#004b93', blueLight:'#ccdff1',
+  gold:'#e09804', red:'#d80027', green:'#10b981',
+  g50:'#f9fafb',g100:'#f3f4f6',g200:'#e5e7eb',g300:'#d1d5db',
+  g400:'#9ca3af',g500:'#6b7280',g700:'#374151',g900:'#111827',
+  white:'#fff', navy:'#001325',
+};
+
+/* ── Hotel data ── */
+const HOTELS = [
+  { id:1, name:'Sofitel Dubai The Obelisk', city:'Dubai', country:'UAE', stars:5, score:9.2, reviews:2341, price:199, original:280, pct:30, tag:'Most booked', amenities:['Pool','Spa','Gym','Breakfast'], nights:'1 night from', color:'#f59e0b', color2:'#b45309' },
+  { id:2, name:'Four Seasons Resort Bali at Sayan', city:'Ubud', country:'Bali', stars:5, score:9.6, reviews:1872, price:420, original:null, pct:null, tag:null, amenities:['Pool','Restaurant','Spa','WiFi'], nights:'1 night from', color:'#10b981', color2:'#065f46' },
+  { id:3, name:'The Ritz-Carlton Paris', city:'Paris', country:'France', stars:5, score:9.4, reviews:3102, price:650, original:820, pct:21, tag:'Member Deal', amenities:['Concierge','Bar','Spa','Pool'], nights:'1 night from', color:'#8b5cf6', color2:'#5b21b6' },
+  { id:4, name:'Marina Bay Sands', city:'Singapore', country:'Singapore', stars:5, score:8.9, reviews:5421, price:310, original:null, pct:null, tag:null, amenities:['Infinity Pool','Casino','SkyPark','Gym'], nights:'1 night from', color:'#3b82f6', color2:'#1d4ed8' },
+  { id:5, name:'Alila Seminyak', city:'Seminyak', country:'Bali', stars:5, score:9.1, reviews:987, price:195, original:260, pct:25, tag:'-25%', amenities:['Beach','Pool','Yoga','Restaurant'], nights:'1 night from', color:'#06b6d4', color2:'#0e7490' },
+  { id:6, name:'Atlantis The Palm', city:'Palm Jumeirah', country:'Dubai', stars:5, score:9.0, reviews:4210, price:289, original:380, pct:24, tag:'Best Value', amenities:['Waterpark','Private Beach','Aquarium','Spa'], nights:'1 night from', color:'#f97316', color2:'#c2410c' },
+];
+
+const DEALS = [
+  { id:1, title:'Santorini Cave Suite', subtitle:'Oia, Greece', headline:'Iconic cliffside villas overlooking the Aegean', off:40, price:310, nights:'2 nights', valid:'Ends in 6h 42m', color:'#8b5cf6', color2:'#4c1d95', tag:'Flash Deal' },
+  { id:2, title:'Maldives Water Villas', subtitle:'North Malé Atoll', headline:'Overwater bungalows with direct lagoon access', off:35, price:590, nights:'3 nights', valid:'Ends in 14h 20m', color:'#06b6d4', color2:'#0369a1', tag:'Weekend Special' },
+  { id:3, title:'Tokyo Andaz Shinjuku', subtitle:'Tokyo, Japan', headline:'Urban sanctuary in the heart of Shinjuku', off:30, price:220, nights:'1 night', valid:'Ends in 2 days', color:'#f59e0b', color2:'#92400e', tag:'Last minute' },
+  { id:4, title:'Amalfi Coast Villa', subtitle:'Positano, Italy', headline:'Terraced cliffside villa with sea views', off:20, price:480, nights:'4 nights', valid:'Ends in 3 days', color:'#10b981', color2:'#065f46', tag:'Members Only' },
+];
+
+/* ── Atoms ── */
+const StatusBar = ({ bg=C.purple, light=true }) => (
+  <div style={{ height:44, background:bg, display:'flex', alignItems:'flex-end', justifyContent:'space-between', padding:'0 24px 8px', flexShrink:0 }}>
+    <span style={{ fontSize:15, fontWeight:700, color: light ? C.white : C.g900 }}>9:41</span>
+    <div style={{ display:'flex', gap:5, alignItems:'center' }}>
+      <svg width="17" height="12" viewBox="0 0 17 12" fill={light ? C.white : C.g900}><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0" width="3" height="12" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1" opacity=".3"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill={light ? C.white : C.g900}><path d="M8 2.4C5.6 2.4 3.5 3.4 2 5L0 3C2 1.1 4.9 0 8 0s6 1.1 8 3l-2 2C12.5 3.4 10.4 2.4 8 2.4z" opacity=".4"/><path d="M8 5.8c-1.4 0-2.6.6-3.5 1.5L3 5.8C4.3 4.4 6 3.5 8 3.5s3.7.9 5 2.3l-1.5 1.5C10.6 6.4 9.4 5.8 8 5.8z"/><circle cx="8" cy="10" r="2"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke={light ? C.white : C.g900} strokeOpacity=".35"/><rect x="2" y="2" width="16" height="8" rx="2" fill={light ? C.white : C.g900}/><path d="M23 4v4a2 2 0 000-4z" fill={light ? C.white : C.g900} fillOpacity=".4"/></svg>
+    </div>
+  </div>
+);
+
+const Stars = ({ n=5, size=12 }) => (
+  <div style={{ display:'flex', gap:1 }}>
+    {Array.from({length:n}).map((_,i) => <span key={i} style={{ color:C.gold, fontSize:size, lineHeight:1 }}>★</span>)}
+  </div>
+);
+
+const ScoreBadge = ({ score }) => (
+  <div style={{ background:C.blue, color:C.white, borderRadius:'6px 6px 6px 0', fontSize:12, fontWeight:700, padding:'3px 6px', width:'fit-content' }}>{score}</div>
+);
+
+/* ── Bottom Nav (exact Figma geometry) ── */
+/* 5 items × 77.2px = 386px + 4px gaps. Nav height 80px, pb 16px (home indicator) */
+const NAV_ITEMS = [
+  { id:'home', label:'Home', icon: (active) => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill={active?C.blue:'none'} stroke={active?C.blue:C.g500} strokeWidth="1.8">
+      <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/>
+    </svg>) },
+  { id:'aide', label:'Aide', icon: (active) => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active?C.blue:C.g500} strokeWidth="1.8">
+      <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+    </svg>) },
+  { id:'explore', label:'Explore', center:true, icon: () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={C.white} strokeWidth="2">
+      <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+    </svg>) },
+  { id:'deals', label:'Deals', icon: (active) => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active?C.blue:C.g500} strokeWidth="1.8">
+      <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+    </svg>) },
+  { id:'more', label:'More', icon: (active) => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active?C.blue:C.g500} strokeWidth="1.8">
+      <circle cx="12" cy="5" r="1.5" fill={active?C.blue:C.g500}/><circle cx="12" cy="12" r="1.5" fill={active?C.blue:C.g500}/><circle cx="12" cy="19" r="1.5" fill={active?C.blue:C.g500}/>
+    </svg>) },
+];
+
+const BottomNav = ({ active, onNav }) => (
+  <div style={{
+    position:'sticky', bottom:0, zIndex:100,
+    background:C.white, borderTop:`1px solid rgb(238,237,241)`,
+    boxShadow:'0 0 2px rgba(0,0,0,.16)',
+    height:80, flexShrink:0,
+    display:'flex', alignItems:'flex-start',
+    paddingBottom:0,
+  }}>
+    {NAV_ITEMS.map((item, idx) => {
+      const isActive = active === item.id;
+      if (item.center) return (
+        <div key={item.id} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', paddingTop:0 }}>
+          <button onClick={() => onNav(item.id)} style={{
+            width:48, height:48, borderRadius:99,
+            background:'#36118e', border:`2px solid ${C.white}`,
+            display:'flex', alignItems:'center', justifyContent:'center',
+            cursor:'pointer', marginTop:-12, flexShrink:0,
+            boxShadow:'0 2px 8px rgba(54,17,142,.4)',
+          }}>
+            {item.icon()}
+          </button>
+          <span style={{ fontSize:10, fontWeight:500, color:C.g500, marginTop:2 }}>{item.label}</span>
+        </div>
+      );
+      return (
+        <button key={item.id} onClick={() => onNav(item.id)} style={{
+          flex:1, height:56, display:'flex', flexDirection:'column',
+          alignItems:'center', justifyContent:'center', gap:2,
+          border:'none', background:'transparent', cursor:'pointer',
+          paddingTop:8,
+        }}>
+          <div style={{
+            width:40, height:28, borderRadius:12,
+            background: isActive ? C.g200 : 'transparent',
+            display:'flex', alignItems:'center', justifyContent:'center',
+            transition:'background .15s',
+          }}>
+            {item.icon(isActive)}
+          </div>
+          <span style={{
+            fontSize:10, fontWeight: isActive ? 700 : 500,
+            color: isActive ? C.blue : C.g500,
+            fontFamily:"'Albert Sans',sans-serif",
+          }}>{item.label}</span>
+        </button>
+      );
+    })}
+  </div>
+);
+
+/* ── Discovery Card (192×398 per Figma) ── */
+const DiscoveryCard = ({ h, onClick }) => (
+  <div onClick={onClick} style={{ width:176, flexShrink:0, cursor:'pointer' }}>
+    {/* image 278px */}
+    <div style={{ position:'relative', height:220, borderRadius:8, overflow:'hidden', background:`linear-gradient(160deg,${h.color} 0%,${h.color2} 100%)` }}>
+      {/* Video placeholder */}
+      <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center' }}>
+        <div style={{ width:36, height:36, borderRadius:99, background:'rgba(255,255,255,.25)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+          <svg width="14" height="16" viewBox="0 0 14 16" fill={C.white}><path d="M2 1l11 7-11 7V1z"/></svg>
+        </div>
+      </div>
+      {/* Most booked label */}
+      {h.tag && (
+        <div style={{ position:'absolute', top:0, left:0, display:'flex', height:24 }}>
+          <div style={{ background:C.navy, color:C.white, fontSize:11, fontWeight:500, padding:'0 8px', display:'flex', alignItems:'center', borderRadius:'4px 0 0 4px', fontFamily:"'Roboto',sans-serif", whiteSpace:'nowrap' }}>{h.tag}</div>
+          <svg width="12" height="24" viewBox="0 0 12 24"><path d="M0 0h8C10 0 12 2 10 4L1 23C0.5 24 0 24 0 24V0z" fill={C.navy}/></svg>
+        </div>
+      )}
+      {/* Heart */}
+      <button style={{ position:'absolute', top:8, right:8, width:30, height:30, borderRadius:'50%', background:'rgba(255,255,255,.85)', border:'none', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:14, color:C.g500 }}>♡</button>
+    </div>
+    {/* content */}
+    <div style={{ paddingTop:8 }}>
+      <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:3 }}>
+        <span style={{ fontSize:13, fontWeight:700, color:C.g900, lineHeight:1.3, flex:1 }}>{h.name.length > 22 ? h.name.slice(0,22)+'…' : h.name}</span>
+      </div>
+      <Stars n={h.stars} size={11}/>
+      <div style={{ display:'flex', alignItems:'center', gap:4, margin:'3px 0' }}>
+        <svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M6 0C3.24 0 1 2.24 1 5c0 3.75 5 9 5 9s5-5.25 5-9c0-2.76-2.24-5-5-5zm0 6.5A1.5 1.5 0 114.5 5 1.5 1.5 0 016 6.5z" fill={C.purple}/></svg>
+        <span style={{ fontSize:12, color:C.g500 }}>{h.city}, {h.country}</span>
+      </div>
+      <div style={{ display:'flex', alignItems:'center', gap:6 }}>
+        <div style={{ display:'flex', alignItems:'center', gap:3 }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill={C.blue}><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span style={{ fontSize:12, fontWeight:500, color:C.g900 }}>{h.score}</span>
+        </div>
+        <span style={{ fontSize:11, color:C.g400 }}>{h.reviews.toLocaleString()} reviews</span>
+      </div>
+      <div style={{ display:'flex', alignItems:'baseline', gap:3, marginTop:5, justifyContent:'flex-end' }}>
+        <span style={{ fontSize:12, color:C.g500 }}>from</span>
+        <span style={{ fontSize:18, fontWeight:500, color:C.g900 }}>${h.price}</span>
+      </div>
+    </div>
+  </div>
+);
+
+/* ── Search result card (horizontal, like Figma 870×260 adapted for mobile) ── */
+const SearchCard = ({ h, onClick }) => (
+  <div onClick={onClick} style={{
+    display:'flex', background:C.white, borderRadius:8,
+    border:`1px solid ${h.id===1?C.purple:C.g200}`,
+    overflow:'hidden', marginBottom:10, cursor:'pointer',
+    boxShadow:'0 2px 8px rgba(0,0,0,.06)',
+  }}>
+    {/* image */}
+    <div style={{ width:110, flexShrink:0, position:'relative', background:`linear-gradient(160deg,${h.color} 0%,${h.color2} 100%)`, minHeight:140 }}>
+      {/* video play */}
+      <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center' }}>
+        <div style={{ width:28, height:28, borderRadius:99, background:'rgba(255,255,255,.25)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+          <svg width="10" height="12" viewBox="0 0 10 12" fill={C.white}><path d="M1 1l8 5-8 5V1z"/></svg>
+        </div>
+      </div>
+      {h.tag && (
+        <div style={{ position:'absolute', top:0, left:0, display:'flex', height:20 }}>
+          <div style={{ background:C.navy, color:C.white, fontSize:9, fontWeight:500, padding:'0 6px', display:'flex', alignItems:'center', fontFamily:"'Roboto',sans-serif", borderRadius:'4px 0 0 4px', whiteSpace:'nowrap' }}>{h.tag}</div>
+          <svg width="10" height="20" viewBox="0 0 10 20"><path d="M0 0h7C8.5 0 10 2 8 4L1 19C0.5 20 0 20 0 20V0z" fill={C.navy}/></svg>
+        </div>
+      )}
+    </div>
+    {/* details */}
+    <div style={{ flex:1, padding:'10px 10px 10px 12px', display:'flex', flexDirection:'column', justifyContent:'space-between' }}>
+      <div>
+        <div style={{ fontSize:13, fontWeight:700, color:C.g900, marginBottom:2, lineHeight:1.3 }}>{h.name}</div>
+        <div style={{ display:'flex', alignItems:'center', gap:3, marginBottom:4 }}>
+          <svg width="10" height="12" viewBox="0 0 12 14" fill="none"><path d="M6 0C3.24 0 1 2.24 1 5c0 3.75 5 9 5 9s5-5.25 5-9c0-2.76-2.24-5-5-5zm0 6.5A1.5 1.5 0 114.5 5 1.5 1.5 0 016 6.5z" fill={C.g400}/></svg>
+          <span style={{ fontSize:11, color:C.g500 }}>{h.city}, {h.country}</span>
+        </div>
+        <Stars n={h.stars} size={10}/>
+        <div style={{ display:'flex', gap:4, flexWrap:'wrap', marginTop:5 }}>
+          {h.amenities.slice(0,3).map(a => (
+            <span key={a} style={{ background:C.g100, color:C.g700, borderRadius:4, fontSize:9, padding:'2px 5px', fontFamily:"'Roboto',sans-serif" }}>{a}</span>
+          ))}
+        </div>
+      </div>
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', marginTop:6 }}>
+        <div style={{ display:'flex', alignItems:'center', gap:4 }}>
+          <ScoreBadge score={h.score}/>
+          <span style={{ fontSize:10, color:C.g500 }}>{h.reviews.toLocaleString()}</span>
+        </div>
+        <div style={{ textAlign:'right' }}>
+          {h.original && <div style={{ fontSize:10, color:C.g400, textDecoration:'line-through' }}>${h.original}</div>}
+          <div style={{ fontSize:16, fontWeight:700, color:C.g900 }}>${h.price}</div>
+          <div style={{ fontSize:9, color:C.g400 }}>/night</div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+/* ── Typewriter hook ── */
+const useTypewriter = (words, speed=80, pause=1600) => {
+  const [display, setDisplay] = useState('');
+  const [wi, setWi] = useState(0);
+  const [ci, setCi] = useState(0);
+  const [deleting, setDeleting] = useState(false);
+  useEffect(() => {
+    const word = words[wi];
+    const timeout = setTimeout(() => {
+      if (!deleting) {
+        setDisplay(word.slice(0, ci+1));
+        if (ci+1 === word.length) { setTimeout(() => setDeleting(true), pause); }
+        else setCi(c => c+1);
+      } else {
+        setDisplay(word.slice(0, ci-1));
+        if (ci-1 === 0) { setDeleting(false); setWi(w => (w+1)%words.length); setCi(0); }
+        else setCi(c => c-1);
+      }
+    }, deleting ? speed/2 : speed);
+    return () => clearTimeout(timeout);
+  }, [display, wi, ci, deleting]);
+  return display;
+};
+
+/* ════════════════════ SCREENS ════════════════════ */
+
+/* ── HOME ── */
+const HomeScreen = ({ onNav, onHotel }) => {
+  const dest = useTypewriter(['Dubai','Paris','Bali','Tokyo','Maldives','Santorini','Rome']);
+  return (
+    <div style={{ background:C.white, minHeight:'100%', display:'flex', flexDirection:'column' }}>
+      {/* Hero */}
+      <div style={{ background:C.purple, flexShrink:0 }}>
+        <StatusBar bg={C.purple}/>
+        <div style={{ padding:'16px 16px 0' }}>
+          {/* Logo */}
+          <img src="../../assets/logos/unravel-app-icon.png" alt="Unravel"
+            onError={e=>{e.target.style.display='none'}}
+            style={{ width:36, height:36, borderRadius:8, objectFit:'contain', marginBottom:14 }}/>
+          <div style={{ fontSize:28, fontWeight:700, lineHeight:1.25, color:C.white, marginBottom:12 }}>
+            Members Save Big,<br/>up to 50% Off on stays!
+          </div>
+          <div style={{ display:'flex', flexDirection:'column', gap:7, marginBottom:16 }}>
+            {['Best Price Guarantee','24/7 WhatsApp support','Instant Confirmation'].map(t=>(
+              <div key={t} style={{ display:'flex', alignItems:'center', gap:8 }}>
+                <span style={{ color:C.gold, fontSize:13, fontWeight:700 }}>✓</span>
+                <span style={{ fontSize:13, color:'rgba(255,255,255,.88)', fontWeight:500 }}>{t}</span>
+              </div>
+            ))}
+          </div>
+          <button onClick={()=>onNav('deals')} style={{ display:'inline-flex', alignItems:'center', gap:6, border:'1px solid rgba(255,255,255,.5)', background:'rgba(255,255,255,.12)', color:C.white, borderRadius:12, padding:'6px 14px', fontSize:13, fontWeight:500, cursor:'pointer', marginBottom:16, fontFamily:"'Roboto',sans-serif" }}>
+            See deals <span style={{ fontSize:16, lineHeight:1 }}>→</span>
+          </button>
+        </div>
+        {/* Search bar — bridging hero to content */}
+        <div style={{ position:'relative', height:44, marginBottom:-22 }}>
+          <div style={{ position:'absolute', top:0, left:0, right:0, height:22, background:C.purple }}/>
+          <div style={{
+            position:'absolute', left:14, right:14, top:0,
+            height:44, borderRadius:12, background:C.white,
+            border:'2px solid #9895ff',
+            display:'flex', alignItems:'center', padding:'0 14px',
+            boxShadow:'0 4px 12px rgba(82,57,237,.2)',
+          }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={C.g500} strokeWidth="2" style={{flexShrink:0}}>
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <span style={{ marginLeft:8, fontSize:14, color:C.g500 }}>
+              Find deals for <span style={{ color:C.purple, fontWeight:700 }}>{dest}<span style={{ opacity:.7, animation:'blink 1s infinite', display:'inline-block', width:2, height:14, background:C.purple, marginLeft:1, verticalAlign:'middle' }}/></span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div style={{ height:22 }}/>
+
+      {/* Destinations section */}
+      <div style={{ padding:'16px 0 4px', flexShrink:0 }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'0 16px', marginBottom:12 }}>
+          <span style={{ fontSize:16, fontWeight:700, color:C.g900 }}>Top destinations</span>
+          <span onClick={()=>onNav('explore')} style={{ fontSize:13, color:C.blue, cursor:'pointer', fontWeight:500 }}>See all →</span>
+        </div>
+        <div style={{ display:'flex', gap:12, overflowX:'auto', padding:'0 16px 4px', scrollbarWidth:'none' }}>
+          {HOTELS.slice(0,5).map(h => <DiscoveryCard key={h.id} h={h} onClick={()=>onHotel(h)}/>)}
+        </div>
+      </div>
+
+      {/* Deals banner */}
+      <div style={{ margin:'16px 14px', borderRadius:12, background:'#dde6ff', padding:'18px 18px 18px', flexShrink:0 }}>
+        <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:6 }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={C.purple} strokeWidth="2">
+            <circle cx="12" cy="12" r="10"/><path d="M14.5 9.5a2.5 2.5 0 00-5 0v1M14.5 14.5a2.5 2.5 0 01-5 0v-1M12 15.5V17"/>
+          </svg>
+          <span style={{ fontSize:14, fontWeight:700, color:C.g900 }}>Today's best deals</span>
+        </div>
+        <div style={{ fontSize:22, fontWeight:700, color:C.g900, lineHeight:1.25, marginBottom:6 }}>
+          Up to 50% Luxury<br/>European Stays Today
+        </div>
+        <div style={{ fontSize:13, color:C.g700, marginBottom:14 }}>Available for a limited time.</div>
+        <button onClick={()=>onNav('deals')} style={{ background:C.purple, color:C.white, border:'none', borderRadius:12, padding:'10px 20px', fontSize:14, fontWeight:500, cursor:'pointer', fontFamily:"'Roboto',sans-serif", display:'inline-flex', alignItems:'center', gap:6 }}>
+          All deals →
+        </button>
+      </div>
+
+      <BottomNav active="home" onNav={onNav}/>
+    </div>
+  );
+};
+
+/* ── EXPLORE / SEARCH ── */
+const ExploreScreen = ({ onNav, onHotel }) => {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('All');
+  const filters = ['All','Hotels','Resorts','Boutique','5-Star','Beach'];
+  const filtered = HOTELS.filter(h =>
+    filter==='All' || (filter==='5-Star' && h.stars===5) ||
+    (filter==='Beach' && ['Bali','Maldives','Greece'].some(d=>h.country.includes(d)||h.city.includes(d))) ||
+    h.amenities.some(a=>a.toLowerCase().includes(filter.toLowerCase()))
+  );
+  return (
+    <div style={{ background:C.g50, minHeight:'100%', display:'flex', flexDirection:'column' }}>
+      <div style={{ background:C.white, paddingBottom:10, flexShrink:0 }}>
+        <StatusBar bg={C.white} light={false}/>
+        <div style={{ padding:'0 16px 0' }}>
+          <div style={{ fontSize:20, fontWeight:700, color:C.g900, marginBottom:12 }}>Search hotels</div>
+          {/* Search */}
+          <div style={{ display:'flex', alignItems:'center', gap:8, background:C.white, border:`1px solid ${C.g300}`, borderRadius:12, padding:'0 12px', height:44, marginBottom:10 }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={C.g400} strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input value={query} onChange={e=>setQuery(e.target.value)}
+              style={{ flex:1, border:'none', outline:'none', fontSize:14, color:C.g700, background:'transparent', fontFamily:"'Albert Sans',sans-serif" }}
+              placeholder="Destination, hotel, landmark…"/>
+          </div>
+          {/* Date + guests row */}
+          <div style={{ display:'flex', gap:8, marginBottom:10 }}>
+            {['Jun 12 → Jun 16','2 Adults, 1 Room'].map(l=>(
+              <div key={l} style={{ flex:1, height:36, border:`1px solid ${C.g300}`, borderRadius:10, display:'flex', alignItems:'center', padding:'0 10px', fontSize:12, color:C.g700 }}>
+                <span>{l}</span>
+              </div>
+            ))}
+          </div>
+          {/* Filters */}
+          <div style={{ display:'flex', gap:6, overflowX:'auto', scrollbarWidth:'none', paddingBottom:2 }}>
+            {filters.map(f=>(
+              <button key={f} onClick={()=>setFilter(f)} style={{
+                border: filter===f?'none':`1px solid ${C.g300}`,
+                background: filter===f?C.purple:C.white,
+                color: filter===f?C.white:C.g700,
+                borderRadius:99, fontSize:12, fontWeight:500,
+                padding:'5px 14px', cursor:'pointer', flexShrink:0,
+                fontFamily:"'Roboto',sans-serif",
+              }}>{f}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+      {/* Results */}
+      <div style={{ flex:1, padding:'12px 14px 0', overflowY:'auto' }}>
+        <div style={{ fontSize:12, color:C.g500, marginBottom:8, fontFamily:"'Roboto',sans-serif" }}>
+          {filtered.length} properties found
+        </div>
+        {filtered.map(h=><SearchCard key={h.id} h={h} onClick={()=>onHotel(h)}/>)}
+      </div>
+      <BottomNav active="explore" onNav={onNav}/>
+    </div>
+  );
+};
+
+/* ── HOTEL DETAIL ── */
+const DetailScreen = ({ hotel, onBack, onNav }) => {
+  const h = hotel || HOTELS[0];
+  const [saved, setSaved] = useState(false);
+  const [tab, setTab] = useState('overview');
+  const [guests, setGuests] = useState(2);
+  const tabs = ['overview','rooms','reviews'];
+  const nights = 4;
+  return (
+    <div style={{ background:C.white, minHeight:'100%', display:'flex', flexDirection:'column' }}>
+      {/* Hero image */}
+      <div style={{ position:'relative', height:260, background:`linear-gradient(160deg,${h.color} 0%,${h.color2} 100%)`, flexShrink:0 }}>
+        <StatusBar bg="transparent"/>
+        {/* Video play overlay */}
+        <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', pointerEvents:'none' }}>
+          <div style={{ width:52, height:52, borderRadius:99, background:'rgba(0,0,0,.3)', backdropFilter:'blur(4px)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+            <svg width="18" height="22" viewBox="0 0 18 22" fill={C.white}><path d="M2 1l15 10L2 21V1z"/></svg>
+          </div>
+        </div>
+        {/* Top buttons */}
+        <div style={{ position:'absolute', top:44, left:14, right:14, display:'flex', justifyContent:'space-between' }}>
+          <button onClick={onBack} style={{ width:36,height:36,borderRadius:99,background:'rgba(0,0,0,.35)',backdropFilter:'blur(4px)',border:'none',color:C.white,fontSize:18,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center' }}>←</button>
+          <div style={{ display:'flex', gap:8 }}>
+            <button style={{ width:36,height:36,borderRadius:99,background:'rgba(0,0,0,.35)',backdropFilter:'blur(4px)',border:'none',color:C.white,fontSize:14,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center' }}>⬆</button>
+            <button onClick={()=>setSaved(s=>!s)} style={{ width:36,height:36,borderRadius:99,background:'rgba(0,0,0,.35)',backdropFilter:'blur(4px)',border:'none',color:saved?C.red:C.white,fontSize:16,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center' }}>{saved?'♥':'♡'}</button>
+          </div>
+        </div>
+        {/* Bottom badges */}
+        <div style={{ position:'absolute', bottom:12, left:14, display:'flex', gap:6 }}>
+          <span style={{ background:'rgba(0,0,0,.5)', backdropFilter:'blur(4px)', color:C.white, borderRadius:6, fontSize:10, fontWeight:700, padding:'3px 8px' }}>1 of 48 photos</span>
+          {h.pct && <span style={{ background:C.red, color:C.white, borderRadius:6, fontSize:10, fontWeight:700, padding:'3px 8px' }}>-{h.pct}%</span>}
+        </div>
+      </div>
+
+      {/* Content scroll */}
+      <div style={{ flex:1, overflowY:'auto', scrollbarWidth:'none' }}>
+        {/* Header */}
+        <div style={{ padding:'14px 16px 0' }}>
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
+            <div style={{ flex:1 }}>
+              <div style={{ fontSize:18, fontWeight:700, color:C.g900, lineHeight:1.3, marginBottom:4 }}>{h.name}</div>
+              <Stars n={h.stars} size={13}/>
+            </div>
+            <div style={{ textAlign:'right', flexShrink:0, marginLeft:10 }}>
+              <ScoreBadge score={h.score}/>
+              <div style={{ fontSize:10, color:C.g500, marginTop:2 }}>{h.reviews.toLocaleString()} reviews</div>
+            </div>
+          </div>
+          <div style={{ display:'flex', alignItems:'center', gap:4, margin:'8px 0 10px' }}>
+            <svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M6 0C3.24 0 1 2.24 1 5c0 3.75 5 9 5 9s5-5.25 5-9c0-2.76-2.24-5-5-5zm0 6.5A1.5 1.5 0 114.5 5 1.5 1.5 0 016 6.5z" fill={C.purple}/></svg>
+            <span style={{ fontSize:13, color:C.g500 }}>{h.city}, {h.country}</span>
+            <span style={{ color:C.g300, fontSize:12 }}>·</span>
+            <span style={{ fontSize:13, color:C.blue, cursor:'pointer' }}>View on map</span>
+          </div>
+          {/* Amenity pills */}
+          <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:14 }}>
+            {h.amenities.map(a=>(
+              <span key={a} style={{ background:C.g100, color:C.g700, borderRadius:99, fontSize:11, padding:'4px 10px', fontFamily:"'Roboto',sans-serif" }}>{a}</span>
+            ))}
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div style={{ display:'flex', borderBottom:`1px solid ${C.g200}`, marginBottom:0, padding:'0 16px' }}>
+          {tabs.map(t=>(
+            <button key={t} onClick={()=>setTab(t)} style={{
+              flex:1, height:40, border:'none', background:'transparent',
+              borderBottom: tab===t?`2px solid ${C.purple}`:'2px solid transparent',
+              color: tab===t?C.purple:C.g500,
+              fontSize:13, fontWeight: tab===t?700:500,
+              cursor:'pointer', textTransform:'capitalize',
+              fontFamily:"'Albert Sans',sans-serif",
+              marginBottom:-1,
+            }}>{t}</button>
+          ))}
+        </div>
+
+        <div style={{ padding:'14px 16px' }}>
+          {tab==='overview' && (
+            <>
+              <p style={{ fontSize:14, color:C.g700, lineHeight:1.65, marginBottom:14 }}>
+                {h.name} is an iconic luxury property offering world-class facilities in {h.city}. Guests enjoy unparalleled access to {h.amenities.join(', ')} and personalized concierge services.
+              </p>
+              {/* Highlights */}
+              {[['Check-in','3:00 PM'],['Check-out','12:00 PM'],['Cancellation','Free until 24h before'],['Breakfast','Available from $28/person']].map(([k,v])=>(
+                <div key={k} style={{ display:'flex', justifyContent:'space-between', padding:'9px 0', borderBottom:`1px solid ${C.g100}` }}>
+                  <span style={{ fontSize:13, color:C.g500 }}>{k}</span>
+                  <span style={{ fontSize:13, fontWeight:600, color:C.g900 }}>{v}</span>
+                </div>
+              ))}
+            </>
+          )}
+          {tab==='rooms' && (
+            <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+              {[{name:'Deluxe Room', beds:'King bed', size:'35m²', price:h.price},
+                {name:'Superior Suite', beds:'King bed + sofa', size:'55m²', price:Math.round(h.price*1.4)},
+                {name:'Presidential Suite', beds:'2 King beds', size:'120m²', price:Math.round(h.price*2.8)}].map(r=>(
+                <div key={r.name} style={{ border:`1px solid ${C.g200}`, borderRadius:10, overflow:'hidden' }}>
+                  <div style={{ height:80, background:`linear-gradient(135deg,${h.color}55,${h.color2}99)`, position:'relative' }}>
+                    <span style={{ position:'absolute', bottom:6, left:10, background:'rgba(0,0,0,.4)', color:C.white, fontSize:9, padding:'2px 6px', borderRadius:4 }}>{r.size}</span>
+                  </div>
+                  <div style={{ padding:'10px 12px', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+                    <div>
+                      <div style={{ fontSize:13, fontWeight:700, color:C.g900 }}>{r.name}</div>
+                      <div style={{ fontSize:11, color:C.g500 }}>{r.beds}</div>
+                    </div>
+                    <div style={{ textAlign:'right' }}>
+                      <div style={{ fontSize:16, fontWeight:700, color:C.g900 }}>${r.price}</div>
+                      <button style={{ marginTop:4, background:C.purple, color:C.white, border:'none', borderRadius:8, padding:'4px 12px', fontSize:11, cursor:'pointer', fontFamily:"'Roboto',sans-serif" }}>Select</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {tab==='reviews' && (
+            <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+              <div style={{ display:'flex', alignItems:'center', gap:12, padding:'4px 0 10px', borderBottom:`1px solid ${C.g100}` }}>
+                <div style={{ textAlign:'center' }}>
+                  <div style={{ fontSize:40, fontWeight:700, color:C.g900, lineHeight:1 }}>{h.score}</div>
+                  <Stars n={5} size={14}/>
+                  <div style={{ fontSize:11, color:C.g500, marginTop:2 }}>{h.reviews.toLocaleString()} reviews</div>
+                </div>
+                <div style={{ flex:1 }}>
+                  {[['Cleanliness',9.4],['Comfort',9.2],['Location',9.0],['Service',9.6]].map(([k,v])=>(
+                    <div key={k} style={{ display:'flex', alignItems:'center', gap:6, marginBottom:4 }}>
+                      <span style={{ fontSize:11, color:C.g500, width:70 }}>{k}</span>
+                      <div style={{ flex:1, height:4, background:C.g200, borderRadius:2, overflow:'hidden' }}>
+                        <div style={{ width:`${v*10}%`, height:'100%', background:C.blue, borderRadius:2 }}/>
+                      </div>
+                      <span style={{ fontSize:11, fontWeight:600, color:C.g700, width:24 }}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {[{name:'Sarah M.',score:10,text:'Absolutely breathtaking. The service was impeccable and the views were unreal.',days:3},
+                {name:'Ahmed K.',score:9,text:'Fantastic stay! The pool area was the highlight. Would definitely return.',days:7}].map(r=>(
+                <div key={r.name} style={{ paddingBottom:10, borderBottom:`1px solid ${C.g100}` }}>
+                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:4 }}>
+                    <div style={{ display:'flex', gap:8, alignItems:'center' }}>
+                      <div style={{ width:32, height:32, borderRadius:99, background:C.purple, color:C.white, display:'flex', alignItems:'center', justifyContent:'center', fontSize:13, fontWeight:700 }}>{r.name[0]}</div>
+                      <div><div style={{ fontSize:13, fontWeight:700, color:C.g900 }}>{r.name}</div><Stars n={r.score>=9?5:4} size={10}/></div>
+                    </div>
+                    <span style={{ fontSize:11, color:C.g400 }}>{r.days}d ago</span>
+                  </div>
+                  <p style={{ fontSize:13, color:C.g700, lineHeight:1.5 }}>{r.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Sticky CTA */}
+      <div style={{ padding:'12px 16px 28px', borderTop:`1px solid ${C.g200}`, background:C.white, display:'flex', gap:12, alignItems:'center', flexShrink:0 }}>
+        <div>
+          {h.original && <div style={{ fontSize:11, color:C.g400, textDecoration:'line-through' }}>${h.original}/night</div>}
+          <div style={{ fontSize:20, fontWeight:700, color:C.g900 }}>${h.price * nights}</div>
+          <div style={{ fontSize:11, color:C.g500 }}>{nights} nights · {guests} guests</div>
+        </div>
+        <button style={{ flex:1, height:52, background:C.purple, color:C.white, border:'none', borderRadius:12, fontSize:15, fontWeight:600, cursor:'pointer', fontFamily:"'Albert Sans',sans-serif", display:'flex', alignItems:'center', justifyContent:'center', gap:6 }}>
+          Reserve now →
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* ── DEALS ── */
+const DealsScreen = ({ onNav, onHotel }) => {
+  const [category, setCategory] = useState('All');
+  const cats = ['All','Flash','Weekend','Members'];
+  const [timeLeft, setTimeLeft] = useState({ h:6, m:42, s:17 });
+  useEffect(() => {
+    const t = setInterval(()=>{
+      setTimeLeft(tl => {
+        let { h, m, s } = tl;
+        s--;
+        if(s<0){s=59;m--;}
+        if(m<0){m=59;h--;}
+        if(h<0){h=0;m=0;s=0;}
+        return {h,m,s};
+      });
+    },1000);
+    return ()=>clearInterval(t);
+  },[]);
+  const pad = n => String(n).padStart(2,'0');
+  return (
+    <div style={{ background:C.g50, minHeight:'100%', display:'flex', flexDirection:'column' }}>
+      {/* Header */}
+      <div style={{ background:C.white, flexShrink:0 }}>
+        <StatusBar bg={C.white} light={false}/>
+        <div style={{ padding:'0 16px 14px' }}>
+          <div style={{ fontSize:20, fontWeight:700, color:C.g900, marginBottom:2 }}>Today's Deals</div>
+          <div style={{ fontSize:13, color:C.g500 }}>Exclusive rates for Unravel members</div>
+        </div>
+      </div>
+
+      {/* Flash sale countdown banner */}
+      <div style={{ margin:'10px 14px 0', borderRadius:12, background:`linear-gradient(135deg,${C.purpleDeep} 0%,${C.purple} 100%)`, padding:'14px 16px', flexShrink:0 }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:8 }}>
+          <div>
+            <div style={{ fontSize:10, color:'rgba(255,255,255,.65)', fontWeight:700, textTransform:'uppercase', letterSpacing:'.06em', marginBottom:3 }}>⚡ Flash Sale</div>
+            <div style={{ fontSize:16, fontWeight:700, color:C.white }}>Up to 40% off — ends soon</div>
+          </div>
+          <div style={{ display:'flex', gap:4, alignItems:'center' }}>
+            {[pad(timeLeft.h)+'h', pad(timeLeft.m)+'m', pad(timeLeft.s)+'s'].map(t=>(
+              <div key={t} style={{ background:'rgba(255,255,255,.15)', borderRadius:6, padding:'4px 7px', textAlign:'center' }}>
+                <div style={{ fontSize:15, fontWeight:700, color:C.white, fontVariantNumeric:'tabular-nums' }}>{t}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Category filter */}
+      <div style={{ display:'flex', gap:6, padding:'10px 14px 0', overflowX:'auto', scrollbarWidth:'none', flexShrink:0 }}>
+        {cats.map(c=>(
+          <button key={c} onClick={()=>setCategory(c)} style={{
+            border: category===c?'none':`1px solid ${C.g300}`,
+            background: category===c?C.purple:C.white,
+            color: category===c?C.white:C.g700,
+            borderRadius:99, fontSize:12, fontWeight:500,
+            padding:'5px 16px', cursor:'pointer', flexShrink:0,
+            fontFamily:"'Roboto',sans-serif",
+          }}>{c}</button>
+        ))}
+      </div>
+
+      {/* Deal cards */}
+      <div style={{ flex:1, padding:'10px 14px', overflowY:'auto', scrollbarWidth:'none' }}>
+        {DEALS.map(d => (
+          <div key={d.id} onClick={()=>onHotel(HOTELS[d.id-1])} style={{
+            background:C.white, borderRadius:12,
+            overflow:'hidden', marginBottom:12, cursor:'pointer',
+            boxShadow:'0 2px 12px rgba(0,0,0,.07)',
+          }}>
+            {/* Video hero */}
+            <div style={{ height:150, background:`linear-gradient(160deg,${d.color} 0%,${d.color2} 100%)`, position:'relative' }}>
+              <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center' }}>
+                <div style={{ width:44, height:44, borderRadius:99, background:'rgba(0,0,0,.3)', backdropFilter:'blur(4px)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                  <svg width="14" height="18" viewBox="0 0 14 18" fill={C.white}><path d="M2 1l11 8-11 8V1z"/></svg>
+                </div>
+              </div>
+              {/* Top labels */}
+              <div style={{ position:'absolute', top:10, left:10, right:10, display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
+                <span style={{ background:C.red, color:C.white, borderRadius:6, fontSize:11, fontWeight:700, padding:'3px 8px' }}>-{d.off}%</span>
+                <span style={{ background:'rgba(0,0,0,.4)', backdropFilter:'blur(4px)', color:C.white, borderRadius:6, fontSize:10, fontWeight:600, padding:'3px 8px' }}>{d.tag}</span>
+              </div>
+              {/* Countdown */}
+              <div style={{ position:'absolute', bottom:10, left:10, display:'flex', alignItems:'center', gap:4 }}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.white} strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                <span style={{ fontSize:10, color:C.white, fontWeight:500 }}>{d.valid}</span>
+              </div>
+            </div>
+            {/* Content */}
+            <div style={{ padding:'12px 14px 14px' }}>
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:4 }}>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:15, fontWeight:700, color:C.g900, marginBottom:1 }}>{d.title}</div>
+                  <div style={{ display:'flex', alignItems:'center', gap:3 }}>
+                    <svg width="10" height="12" viewBox="0 0 12 14" fill="none"><path d="M6 0C3.24 0 1 2.24 1 5c0 3.75 5 9 5 9s5-5.25 5-9c0-2.76-2.24-5-5-5zm0 6.5A1.5 1.5 0 114.5 5 1.5 1.5 0 016 6.5z" fill={C.g400}/></svg>
+                    <span style={{ fontSize:12, color:C.g500 }}>{d.subtitle}</span>
+                  </div>
+                </div>
+                <div style={{ textAlign:'right' }}>
+                  <div style={{ fontSize:11, color:C.g400 }}>{d.nights}</div>
+                  <div style={{ fontSize:20, fontWeight:700, color:C.g900 }}>${d.price}</div>
+                </div>
+              </div>
+              <p style={{ fontSize:13, color:C.g700, marginBottom:10, lineHeight:1.5 }}>{d.headline}</p>
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+                <div style={{ display:'flex', gap:6 }}>
+                  {['Free cancel','Breakfast'].map(t=>(
+                    <span key={t} style={{ background:C.g100, color:C.g700, borderRadius:99, fontSize:10, padding:'3px 8px', fontFamily:"'Roboto',sans-serif" }}>{t}</span>
+                  ))}
+                </div>
+                <button style={{ background:C.purple, color:C.white, border:'none', borderRadius:10, padding:'7px 16px', fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:"'Albert Sans',sans-serif" }}>Book now →</button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <BottomNav active="deals" onNav={onNav}/>
+    </div>
+  );
+};
+
+/* ── APP ROOT ── */
+const App = () => {
+  const saved = localStorage.getItem('unravel_screen2');
+  const [screen, setScreen] = useState(saved || 'home');
+  const [hotel, setHotel] = useState(null);
+  const nav = s => { setScreen(s); localStorage.setItem('unravel_screen2', s); };
+  const goHotel = h => { setHotel(h); setScreen('detail'); localStorage.setItem('unravel_screen2','detail'); };
+
+  const SCREENS = [
+    {id:'home',label:'Home'},
+    {id:'explore',label:'Search / Explore'},
+    {id:'detail',label:'Hotel Detail'},
+    {id:'deals',label:'Deals'},
+  ];
+
+  const renderScreen = () => {
+    if(screen==='home') return <HomeScreen onNav={nav} onHotel={goHotel}/>;
+    if(screen==='explore') return <ExploreScreen onNav={nav} onHotel={goHotel}/>;
+    if(screen==='detail') return <DetailScreen hotel={hotel} onBack={()=>nav('explore')} onNav={nav}/>;
+    if(screen==='deals') return <DealsScreen onNav={nav} onHotel={goHotel}/>;
+    return <HomeScreen onNav={nav} onHotel={goHotel}/>;
+  };
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', alignItems:'center', width:'100%' }}>
+      <div className="screen-nav">
+        {SCREENS.map(s=>(
+          <button key={s.id} className={`screen-btn${screen===s.id?' active':''}`} onClick={()=>nav(s.id)}>{s.label}</button>
+        ))}
+      </div>
+      <div className="phone">
+        <div className="phone-notch"/>
+        <div className="phone-inner">
+          <div className="screen">{renderScreen()}</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+<style>@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}</style>
+</body>
+</html>

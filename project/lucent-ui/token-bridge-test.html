@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token Bridge Smoke Test</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="token-bridge.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--lucent-font-family-base);
+  background: #0f0f14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 40px 20px;
+  min-height: 100vh;
+}
+h1 {
+  color: #fff;
+  font-family: var(--lucent-font-family-base);
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 1200px;
+}
+
+/* ── Brand card wrapper ── */
+.brand-card {
+  background: var(--lucent-surface);
+  border: 1px solid var(--lucent-border-default);
+  border-radius: var(--lucent-radius-xl);
+  box-shadow: var(--lucent-shadow-md);
+  overflow: hidden;
+}
+.brand-header {
+  background: var(--lucent-accent-default);
+  color: var(--lucent-accent-fg);
+  padding: 12px 16px;
+  font-size: var(--lucent-font-size-sm);
+  font-weight: var(--lucent-font-weight-semibold);
+  font-family: var(--lucent-font-family-base);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--lucent-bg-base);
+}
+
+/* ── Button (replicated from Lucent source — no build required) ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lucent-space-2);
+  font-family: var(--lucent-font-family-base);
+  font-size: var(--lucent-font-size-md);
+  font-weight: var(--lucent-font-weight-medium);
+  line-height: 1;
+  height: 38px;
+  padding: 0 var(--lucent-space-4);
+  border-radius: var(--lucent-radius-lg);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background 100ms ease,
+    box-shadow 100ms ease,
+    transform 80ms ease;
+  white-space: nowrap;
+  outline: none;
+}
+.btn-primary {
+  background: var(--lucent-accent-default);
+  color: var(--lucent-accent-fg);
+}
+.btn-primary:hover {
+  background: var(--lucent-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px -2px color-mix(in srgb, var(--lucent-accent-default) 25%, transparent);
+}
+.btn-primary:active { transform: translateY(1px); }
+.btn-outline {
+  background: transparent;
+  color: var(--lucent-text-primary);
+  border-color: color-mix(in srgb, var(--lucent-accent-default) 35%, var(--lucent-border-default));
+}
+.btn-outline:hover {
+  background: color-mix(in srgb, var(--lucent-accent-default) 8%, transparent);
+  transform: translateY(-1px);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--lucent-text-primary);
+}
+.btn-ghost:hover {
+  background: color-mix(in srgb, var(--lucent-accent-default) 8%, transparent);
+}
+.btn-danger {
+  background: var(--lucent-danger-default);
+  color: #fff;
+}
+.btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--lucent-accent-subtle);
+}
+
+/* ── Input ── */
+.field { display: flex; flex-direction: column; gap: var(--lucent-space-1); }
+.field-label {
+  font-size: var(--lucent-font-size-sm);
+  font-weight: var(--lucent-font-weight-medium);
+  color: var(--lucent-text-primary);
+  font-family: var(--lucent-font-family-base);
+}
+.input-wrap {
+  height: 38px;
+  border: 1px solid var(--lucent-border-default);
+  border-radius: var(--lucent-radius-lg);
+  background: var(--lucent-surface);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  transition: border-color 100ms ease, box-shadow 100ms ease;
+}
+.input-wrap:focus-within {
+  border-color: var(--lucent-accent-border);
+  box-shadow: 0 0 0 3px var(--lucent-accent-subtle);
+}
+.input-wrap input {
+  flex: 1;
+  height: 100%;
+  padding: 0 var(--lucent-space-3);
+  font-size: var(--lucent-font-size-md);
+  font-family: var(--lucent-font-family-base);
+  color: var(--lucent-text-primary);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.input-wrap input::placeholder { color: var(--lucent-text-secondary); }
+
+/* ── Toggle ── */
+.toggle-row { display: flex; align-items: center; gap: 8px; }
+.toggle-track {
+  width: 36px; height: 20px;
+  background: var(--lucent-control-track);
+  border-radius: 9999px;
+  position: relative;
+  cursor: pointer;
+  transition: background 150ms ease;
+  flex-shrink: 0;
+  border: none;
+}
+.toggle-track.on { background: var(--lucent-accent-default); }
+.toggle-thumb {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  background: #fff;
+  border-radius: 9999px;
+  transition: transform 150ms cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.toggle-track.on .toggle-thumb { transform: translateX(16px); }
+.toggle-label { font-size: var(--lucent-font-size-sm); color: var(--lucent-text-primary); }
+
+/* ── Badge ── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--lucent-radius-full);
+  font-size: var(--lucent-font-size-xs);
+  font-weight: var(--lucent-font-weight-medium);
+  font-family: var(--lucent-font-family-base);
+}
+.badge-accent { background: var(--lucent-accent-subtle); color: var(--lucent-accent-default); }
+.badge-success { background: var(--lucent-success-subtle); color: var(--lucent-success-text); }
+.badge-danger  { background: var(--lucent-danger-subtle);  color: var(--lucent-danger-text);  }
+
+/* ── Row group ── */
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ── Chip ── */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--lucent-border-default);
+  border-radius: var(--lucent-radius-full);
+  font-size: var(--lucent-font-size-xs);
+  font-weight: var(--lucent-font-weight-medium);
+  color: var(--lucent-text-secondary);
+  background: var(--lucent-surface-secondary);
+  cursor: pointer;
+}
+.chip.selected {
+  background: var(--lucent-accent-subtle);
+  color: var(--lucent-accent-default);
+  border-color: var(--lucent-accent-border);
+}
+
+/* ── Dark card ── */
+.brand-card.dark-bg {
+  background: var(--lucent-surface);
+  border-color: var(--lucent-border-default);
+}
+</style>
+</head>
+<body>
+<h1>Lucent UI × Unravel — Token Bridge Smoke Test</h1>
+<p style="color:rgba(255,255,255,.5);font-size:13px;text-align:center;font-family:sans-serif;">Each card shows the same components rendered with a different data-brand. All styling flows through token-bridge.css — zero hardcoded values in the card markup.</p>
+
+<div class="grid">
+
+  <!-- Unravel (default) -->
+  <div data-brand="unravel" class="brand-card">
+    <div class="brand-header">
+      <span>Unravel</span>
+      <span style="opacity:.7;font-size:11px">pill · Albert Sans · #5239ed</span>
+    </div>
+    <div class="brand-body">
+      <div class="row">
+        <button class="btn btn-primary">Book now</button>
+        <button class="btn btn-outline">Save</button>
+        <button class="btn btn-ghost">Cancel</button>
+      </div>
+      <div class="field">
+        <div class="field-label">Destination</div>
+        <div class="input-wrap"><input placeholder="Paris, France…"></div>
+      </div>
+      <div class="row">
+        <button class="toggle-track on" onclick="this.classList.toggle('on')"><span class="toggle-thumb"></span></button>
+        <span class="toggle-label">Member pricing</span>
+      </div>
+      <div class="row">
+        <span class="badge badge-accent">Best value</span>
+        <span class="badge badge-success">Available</span>
+        <span class="badge badge-danger">Sold out</span>
+      </div>
+      <div class="row">
+        <span class="chip selected">Boutique</span>
+        <span class="chip">Spa</span>
+        <span class="chip">Pool</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Amex -->
+  <div data-brand="amex" class="brand-card">
+    <div class="brand-header">
+      <span>Amex</span>
+      <span style="opacity:.7;font-size:11px">sharp · BentonSans · #006fcf</span>
+    </div>
+    <div class="brand-body">
+      <div class="row">
+        <button class="btn btn-primary">Book now</button>
+        <button class="btn btn-outline">Save</button>
+        <button class="btn btn-ghost">Cancel</button>
+      </div>
+      <div class="field">
+        <div class="field-label">Destination</div>
+        <div class="input-wrap"><input placeholder="Paris, France…"></div>
+      </div>
+      <div class="row">
+        <button class="toggle-track on" onclick="this.classList.toggle('on')"><span class="toggle-thumb"></span></button>
+        <span class="toggle-label">Member pricing</span>
+      </div>
+      <div class="row">
+        <span class="badge badge-accent">Best value</span>
+        <span class="badge badge-success">Available</span>
+        <span class="badge badge-danger">Sold out</span>
+      </div>
+      <div class="row">
+        <span class="chip selected">Boutique</span>
+        <span class="chip">Spa</span>
+        <span class="chip">Pool</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tawuniya (RTL) -->
+  <div data-brand="tawuniya" dir="rtl" class="brand-card">
+    <div class="brand-header">
+      <span>Tawuniya</span>
+      <span style="opacity:.7;font-size:11px">pill · RTL · #6b47f5</span>
+    </div>
+    <div class="brand-body">
+      <div class="row">
+        <button class="btn btn-primary">احجز الآن</button>
+        <button class="btn btn-outline">حفظ</button>
+        <button class="btn btn-ghost">إلغاء</button>
+      </div>
+      <div class="field">
+        <div class="field-label">الوجهة</div>
+        <div class="input-wrap"><input placeholder="باريس، فرنسا…" dir="rtl"></div>
+      </div>
+      <div class="row">
+        <button class="toggle-track on" onclick="this.classList.toggle('on')"><span class="toggle-thumb"></span></button>
+        <span class="toggle-label">أسعار الأعضاء</span>
+      </div>
+      <div class="row">
+        <span class="badge badge-accent">أفضل قيمة</span>
+        <span class="badge badge-success">متاح</span>
+      </div>
+      <div class="row">
+        <span class="chip selected">بوتيك</span>
+        <span class="chip">سبا</span>
+        <span class="chip">مسبح</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- UOB -->
+  <div data-brand="uob" class="brand-card">
+    <div class="brand-header">
+      <span>UOB</span>
+      <span style="opacity:.7;font-size:11px">8px · Roboto · #005eb8</span>
+    </div>
+    <div class="brand-body">
+      <div class="row">
+        <button class="btn btn-primary">Book now</button>
+        <button class="btn btn-outline">Save</button>
+        <button class="btn btn-ghost">Cancel</button>
+      </div>
+      <div class="field">
+        <div class="field-label">Destination</div>
+        <div class="input-wrap"><input placeholder="Paris, France…"></div>
+      </div>
+      <div class="row">
+        <button class="toggle-track on" onclick="this.classList.toggle('on')"><span class="toggle-thumb"></span></button>
+        <span class="toggle-label">Member pricing</span>
+      </div>
+      <div class="row">
+        <span class="badge badge-accent">Best value</span>
+        <span class="badge badge-success">Available</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EIB -->
+  <div data-brand="eib" class="brand-card">
+    <div class="brand-header">
+      <span>EIB</span>
+      <span style="opacity:.7;font-size:11px">12px · Open Sans · #461e57</span>
+    </div>
+    <div class="brand-body">
+      <div class="row">
+        <button class="btn btn-primary">Book now</button>
+        <button class="btn btn-outline">Save</button>
+        <button class="btn btn-ghost">Cancel</button>
+      </div>
+      <div class="field">
+        <div class="field-label">Destination</div>
+        <div class="input-wrap"><input placeholder="Paris, France…"></div>
+      </div>
+      <div class="row">
+        <button class="toggle-track on" onclick="this.classList.toggle('on')"><span class="toggle-thumb"></span></button>
+        <span class="toggle-label">Member pricing</span>
+      </div>
+      <div class="row">
+        <span class="badge badge-accent">Best value</span>
+        <span class="badge badge-success">Available</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIB -->
+  <div data-brand="dib" class="brand-card">
+    <div class="brand-header">
+      <span>DIB</span>
+      <span style="opacity:.7;font-size:11px">32px pill · #153e35 teal</span>
+    </div>
+    <div class="brand-body">
+      <div class="row">
+        <button class="btn btn-primary">Book now</button>
+        <button class="btn btn-outline">Save</button>
+        <button class="btn btn-ghost">Cancel</button>
+      </div>
+      <div class="field">
+        <div class="field-label">Destination</div>
+        <div class="input-wrap"><input placeholder="Paris, France…"></div>
+      </div>
+      <div class="row">
+        <button class="toggle-track on" onclick="this.classList.toggle('on')"><span class="toggle-thumb"></span></button>
+        <span class="toggle-label">Member pricing</span>
+      </div>
+      <div class="row">
+        <span class="badge badge-accent">Best value</span>
+        <span class="badge badge-success">Available</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENBDX -->
+  <div data-brand="enbdx" class="brand-card">
+    <div class="brand-header">
+      <span>ENBDX</span>
+      <span style="opacity:.7;font-size:11px">8px · Jakarta Sans · #072447</span>
+    </div>
+    <div class="brand-body">
+      <div class="row">
+        <button class="btn btn-primary">Book now</button>
+        <button class="btn btn-outline">Save</button>
+        <button class="btn btn-ghost">Cancel</button>
+      </div>
+      <div class="field">
+        <div class="field-label">Destination</div>
+        <div class="input-wrap"><input placeholder="Paris, France…"></div>
+      </div>
+      <div class="row">
+        <button class="toggle-track on" onclick="this.classList.toggle('on')"><span class="toggle-thumb"></span></button>
+        <span class="toggle-label">Member pricing</span>
+      </div>
+      <div class="row">
+        <span class="badge badge-accent">Best value</span>
+        <span class="badge badge-success">Available</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Etihad (dark) -->
+  <div data-brand="etihad" data-theme="dark" class="brand-card" style="background:var(--lucent-bg-base)">
+    <div class="brand-header">
+      <span>Etihad</span>
+      <span style="opacity:.7;font-size:11px">dark · Altis · gold #c9a84c</span>
+    </div>
+    <div class="brand-body" style="background:var(--lucent-bg-base)">
+      <div class="row">
+        <button class="btn btn-primary">Book now</button>
+        <button class="btn btn-outline">Save</button>
+        <button class="btn btn-ghost">Cancel</button>
+      </div>
+      <div class="field">
+        <div class="field-label">Destination</div>
+        <div class="input-wrap"><input placeholder="Paris, France…"></div>
+      </div>
+      <div class="row">
+        <button class="toggle-track on" onclick="this.classList.toggle('on')"><span class="toggle-thumb"></span></button>
+        <span class="toggle-label">Member pricing</span>
+      </div>
+      <div class="row">
+        <span class="badge badge-accent">Best value</span>
+        <span class="badge badge-success">Available</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ING -->
+  <div data-brand="ing" class="brand-card">
+    <div class="brand-header">
+      <span>ING</span>
+      <span style="opacity:.7;font-size:11px">8px · ING Me · #ff6200</span>
+    </div>
+    <div class="brand-body">
+      <div class="row">
+        <button class="btn btn-primary">Book now</button>
+        <button class="btn btn-outline">Save</button>
+        <button class="btn btn-ghost">Cancel</button>
+      </div>
+      <div class="field">
+        <div class="field-label">Destination</div>
+        <div class="input-wrap"><input placeholder="Paris, France…"></div>
+      </div>
+      <div class="row">
+        <button class="toggle-track on" onclick="this.classList.toggle('on')"><span class="toggle-thumb"></span></button>
+        <span class="toggle-label">Member pricing</span>
+      </div>
+      <div class="row">
+        <span class="badge badge-accent">Best value</span>
+        <span class="badge badge-success">Available</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p style="color:rgba(255,255,255,.3);font-size:11px;text-align:center;font-family:monospace">
+  token-bridge.css maps 60+ --lucent-* variables to Unravel tokens · all 9 brands · light + dark
+</p>
+</body>
+</html>

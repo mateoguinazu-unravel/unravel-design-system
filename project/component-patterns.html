@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unravel — Core Component Patterns</title>
+<link rel="stylesheet" href="colors_and_type.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Albert Sans', sans-serif; background: #f3f4f6; color: #111827; padding: 24px 20px 80px; }
+
+/* ── Layout ── */
+.page-title { font-size: 28px; font-weight: 800; color: #111827; margin-bottom: 4px; }
+.page-sub { font-size: 14px; color: #6b7280; margin-bottom: 40px; }
+.section { margin-bottom: 48px; }
+.section-label {
+  font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
+  color: #9ca3af; margin-bottom: 20px; padding-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.spec {
+  font-size: 11px; color: #6b7280; font-family: 'Roboto Mono', monospace;
+  background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px;
+  padding: 8px 10px; line-height: 1.6; max-width: 340px;
+}
+.spec b { color: #374151; }
+
+/* ── Score Badge ── */
+.score-badge {
+  background: #005eb8; color: #fff;
+  border-radius: 6px 6px 6px 0;
+  font-size: 12px; font-weight: 700;
+  padding: 3px 6px; width: fit-content;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+
+/* ── Stars ── */
+.stars { display: flex; gap: 2px; }
+.star-gold { color: #e09804; font-size: 11px; line-height: 1; }
+.star-gray { color: #d1d5db; font-size: 11px; line-height: 1; }
+
+/* ── Amenity Pill ── */
+.pill {
+  background: #f3f4f6; color: #374151;
+  border-radius: 99px; font-size: 10px;
+  padding: 3px 8px; white-space: nowrap;
+}
+.pill-active {
+  background: #ede9ff; color: #5239ed;
+  border-radius: 99px; font-size: 10px;
+  padding: 3px 8px; white-space: nowrap; font-weight: 600;
+}
+
+/* ── Filter Chips ── */
+.filter-chip {
+  height: 32px; padding: 0 14px; border-radius: 99px; flex-shrink: 0;
+  border: 1px solid #d1d5db; background: #fff; cursor: pointer;
+  font-family: 'Albert Sans', sans-serif; font-size: 13px; font-weight: 500;
+  color: #374151; white-space: nowrap;
+}
+.filter-chip.active {
+  background: #5239ed; border-color: #5239ed; color: #fff;
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: none; cursor: pointer; font-family: 'Albert Sans', sans-serif;
+  font-weight: 500; transition: all .15s; border-radius: 12px;
+}
+.btn-primary { background: #5239ed; color: #fff; }
+.btn-primary:hover { background: #3611a3; }
+.btn-secondary { background: transparent; color: #005eb8; border: 1px solid #005eb8; }
+.btn-ghost { background: transparent; color: #005eb8; }
+.btn-ghost:hover { background: #ccdff1; }
+.btn-on-dark { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); }
+.btn-danger { background: #d80027; color: #fff; }
+.btn-lg { font-size: 16px; line-height: 24px; padding: 12px 20px; height: 48px; }
+.btn-sm { font-size: 14px; line-height: 24px; padding: 4px 12px; height: 32px; }
+.btn-disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; border: none; }
+
+/* ── Inputs ── */
+.input {
+  width: 100%; height: 44px; border-radius: 12px;
+  border: 1px solid #d1d5db; padding: 0 12px;
+  font-family: 'Albert Sans', sans-serif; font-size: 15px; color: #111827;
+  background: #fff; outline: none;
+}
+.input::placeholder { color: #9ca3af; }
+.input.focused { border: 2px solid #9895ff; box-shadow: 0 0 0 3px rgba(82,57,237,.10); }
+.input.error { border: 1.5px solid #d80027; }
+.input.disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+
+.search-wrap { position: relative; width: 280px; }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; opacity: .5; }
+.search-input {
+  width: 100%; height: 44px; border-radius: 12px;
+  border: 2px solid #9895ff; padding: 0 12px 0 38px;
+  font-family: 'Albert Sans', sans-serif; font-size: 15px; color: #374151;
+  background: #fff; outline: none;
+}
+.search-input::placeholder { color: #6b7280; }
+
+/* Counter */
+.counter {
+  display: flex; align-items: center;
+  border: 1px solid #d1d5db; border-radius: 12px;
+  overflow: hidden; width: fit-content; height: 44px;
+}
+.counter-btn {
+  width: 44px; height: 44px; border: none; background: #f9fafb;
+  font-size: 18px; cursor: pointer; color: #374151;
+  display: flex; align-items: center; justify-content: center;
+}
+.counter-btn:hover { background: #e5e7eb; }
+.counter-val {
+  padding: 0 16px; font-size: 16px; font-weight: 500;
+  color: #111827; min-width: 44px; text-align: center;
+}
+
+/* ── Discovery Card ── */
+.card-discovery {
+  width: 176px; flex-shrink: 0; cursor: pointer;
+}
+.card-discovery-img {
+  position: relative; height: 220px; border-radius: 8px; overflow: hidden;
+  background: linear-gradient(160deg, #a78bfa 0%, #5239ed 50%, #200b41 100%);
+}
+.card-play {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.play-btn {
+  width: 36px; height: 36px; border-radius: 99px;
+  background: rgba(255,255,255,.25);
+  display: flex; align-items: center; justify-content: center;
+}
+.card-heart {
+  position: absolute; top: 8px; right: 8px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,.85); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: #6b7280;
+}
+.card-tag {
+  position: absolute; top: 0; left: 0;
+  display: flex; height: 24px; align-items: stretch;
+}
+.card-tag-text {
+  background: #001325; color: #fff;
+  font-size: 11px; font-weight: 500; padding: 0 8px;
+  display: flex; align-items: center;
+  border-radius: 4px 0 0 4px; white-space: nowrap;
+}
+.card-discovery-body { padding-top: 8px; }
+.card-name { font-size: 13px; font-weight: 700; color: #111827; line-height: 1.3; margin-bottom: 3px; }
+.card-loc {
+  display: flex; align-items: center; gap: 4px; margin-bottom: 4px;
+  font-size: 12px; color: #6b7280;
+}
+.loc-dot { width: 8px; height: 8px; background: #5239ed; border-radius: 50%; flex-shrink: 0; }
+.card-score-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.card-price-row { display: flex; align-items: baseline; gap: 4px; justify-content: flex-end; }
+.card-orig { font-size: 11px; color: #9ca3af; text-decoration: line-through; }
+.card-price { font-size: 18px; font-weight: 500; color: #111827; }
+.card-per { font-size: 10px; color: #6b7280; }
+
+/* ── Search Result Card (horizontal) ── */
+.card-search {
+  display: flex; background: #fff; border-radius: 8px;
+  border: 1px solid #e5e7eb; overflow: hidden; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06); width: 100%; max-width: 480px;
+}
+.card-search.selected { border-color: #5239ed; }
+.card-search-img {
+  width: 110px; flex-shrink: 0; position: relative;
+  background: linear-gradient(160deg, #c4b5fd 0%, #5239ed 100%); min-height: 140px;
+}
+.card-search-body {
+  flex: 1; padding: 10px 10px 10px 12px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.card-search-name { font-size: 13px; font-weight: 700; color: #111827; margin-bottom: 2px; line-height: 1.3; }
+.card-search-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6px; }
+.card-search-price { font-size: 16px; font-weight: 700; color: #111827; }
+
+/* ── Deal Card ── */
+.card-deal {
+  background: #fff; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,.07); width: 100%; max-width: 480px; cursor: pointer;
+}
+.card-deal-hero {
+  height: 150px; position: relative;
+  background: linear-gradient(160deg, #8b5cf6 0%, #4c1d95 100%);
+}
+.card-deal-off {
+  position: absolute; top: 10px; left: 10px;
+  background: #d80027; color: #fff;
+  border-radius: 6px; font-size: 11px; font-weight: 700; padding: 3px 8px;
+}
+.card-deal-tag {
+  position: absolute; top: 10px; right: 10px;
+  background: rgba(0,0,0,.4); backdrop-filter: blur(4px);
+  color: #fff; border-radius: 6px; font-size: 10px; font-weight: 600; padding: 3px 8px;
+}
+.card-deal-timer {
+  position: absolute; bottom: 10px; left: 10px;
+  display: flex; align-items: center; gap: 4px;
+}
+.card-deal-body { padding: 12px 14px 14px; }
+.card-deal-footer {
+  display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
+}
+
+/* ── Flash Sale Banner ── */
+.flash-banner {
+  border-radius: 12px;
+  background: linear-gradient(135deg, #200b41 0%, #5239ed 100%);
+  padding: 14px 16px; max-width: 480px;
+}
+.flash-chips { display: flex; gap: 4px; align-items: center; }
+.flash-chip {
+  background: rgba(255,255,255,.15); border-radius: 6px;
+  padding: 4px 7px; text-align: center;
+  font-size: 15px; font-weight: 700; color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Deal Banner (home) ── */
+.deal-banner {
+  border-radius: 12px; background: #dde6ff;
+  padding: 18px; max-width: 480px;
+}
+
+/* ── Hero ── */
+.hero-demo {
+  background: linear-gradient(160deg, #5239ed 0%, #200b41 100%);
+  border-radius: 16px; padding: 20px 16px 0; position: relative; overflow: visible;
+  max-width: 393px;
+}
+.hero-perks { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+.hero-perk { display: flex; align-items: center; gap: 8px; }
+.perk-check { color: #e09804; font-size: 13px; font-weight: 700; }
+.perk-text { font-size: 13px; color: rgba(255,255,255,.88); font-weight: 500; }
+
+/* Bridging search bar */
+.bridge-search {
+  position: relative; height: 44px; margin-bottom: -22px;
+}
+.bridge-search-inner {
+  position: absolute; left: 0; right: 0; top: 0;
+  height: 44px; border-radius: 12px; background: #fff;
+  border: 2px solid #9895ff;
+  display: flex; align-items: center; padding: 0 14px;
+  box-shadow: 0 4px 12px rgba(82,57,237,.2);
+}
+
+/* ── Section Header ── */
+.section-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 0 12px;
+}
+.section-title { font-size: 16px; font-weight: 700; color: #111827; }
+.section-see-all { font-size: 13px; color: #005eb8; cursor: pointer; font-weight: 500; }
+
+/* ── Bottom Nav ── */
+.bottom-nav {
+  background: #fff; border-top: 1px solid #eeede1;
+  box-shadow: 0 0 2px rgba(0,0,0,.16);
+  height: 80px; display: flex; align-items: flex-start;
+  max-width: 393px; border-radius: 0 0 16px 16px; overflow: hidden;
+}
+.nav-item {
+  flex: 1; height: 56px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px;
+  border: none; background: transparent; cursor: pointer; padding-top: 8px;
+}
+.nav-icon-wrap {
+  width: 40px; height: 28px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-icon-wrap.active { background: #e5e7eb; }
+.nav-label { font-size: 10px; font-weight: 500; color: #6b7280; }
+.nav-label.active { font-weight: 700; color: #005eb8; }
+.nav-fab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 0;
+}
+.fab-btn {
+  width: 48px; height: 48px; border-radius: 99px;
+  background: #36118e; border: 2px solid #fff;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; margin-top: -12px;
+  box-shadow: 0 2px 8px rgba(54,17,142,.4);
+}
+
+/* ── Tags ── */
+.tag-ribbon {
+  display: inline-flex; height: 24px; align-items: stretch;
+}
+.tag-ribbon-text {
+  background: #001325; color: #fff;
+  font-size: 11px; font-weight: 500; padding: 0 8px;
+  display: flex; align-items: center; white-space: nowrap;
+}
+.tag-badge {
+  background: #d80027; color: #fff;
+  border-radius: 6px; font-size: 11px; font-weight: 700;
+  padding: 3px 8px; display: inline-flex; align-items: center;
+}
+.tag-member {
+  background: #ede9ff; color: #5239ed;
+  border-radius: 6px; font-size: 11px; font-weight: 600;
+  padding: 3px 8px; display: inline-flex; align-items: center;
+}
+.tag-green {
+  background: #d1fae5; color: #065f46;
+  border-radius: 6px; font-size: 11px; font-weight: 600;
+  padding: 3px 8px; display: inline-flex; align-items: center;
+}
+
+/* ── Tabs ── */
+.tabs { display: flex; border-bottom: 1px solid #e5e7eb; }
+.tab-item {
+  flex: 1; height: 40px; border: none; background: transparent;
+  border-bottom: 2px solid transparent; color: #6b7280;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  font-family: 'Albert Sans', sans-serif; margin-bottom: -1px;
+  text-transform: capitalize;
+}
+.tab-item.active { border-bottom-color: #5239ed; color: #5239ed; font-weight: 700; }
+
+/* ── Review avatar ── */
+.avatar {
+  width: 32px; height: 32px; border-radius: 99px;
+  background: #5239ed; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+
+/* ── Sticky CTA bar ── */
+.sticky-cta {
+  padding: 12px 16px 20px;
+  border-top: 1px solid #e5e7eb; background: #fff;
+  display: flex; gap: 12px; align-items: center;
+  border-radius: 0 0 16px 16px; max-width: 393px;
+}
+.sticky-cta-price { font-size: 20px; font-weight: 700; color: #111827; }
+.sticky-cta-meta { font-size: 11px; color: #6b7280; }
+
+/* ── Discovery horizontal scroll ── */
+.h-scroll {
+  display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+}
+.h-scroll::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<div class="page-title">Unravel — Core Component Patterns</div>
+<p class="page-sub">Authoritative visual reference. Build components to match these exactly. Always import <code>colors_and_type.css</code>.</p>
+
+
+<!-- ════════ SCORE BADGE & STARS ════════ -->
+<div class="section">
+  <div class="section-label">Score Badge &amp; Stars</div>
+  <div class="row" style="align-items:center;gap:24px;flex-wrap:wrap">
+    <div class="col">
+      <div class="score-badge">9.2</div>
+      <div class="score-badge">8.8 <span style="font-size:10px;font-weight:500;opacity:.85">Excellent</span></div>
+    </div>
+    <div class="col">
+      <div class="stars">
+        <span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span>
+      </div>
+      <div class="stars">
+        <span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gray">★</span>
+      </div>
+    </div>
+    <div class="spec">
+      <b>Score badge:</b><br>
+      background: #005eb8<br>
+      border-radius: 6px 6px 6px 0<br>
+      font: 12px 700<br>
+      padding: 3px 6px<br><br>
+      <b>Stars:</b><br>
+      color: #e09804 (gold)<br>
+      empty: #d1d5db<br>
+      font-size: 11px
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ TAGS & RIBBONS ════════ -->
+<div class="section">
+  <div class="section-label">Tags &amp; Ribbons</div>
+  <div class="row" style="align-items:center;gap:16px;flex-wrap:wrap">
+    <!-- Arrow ribbon -->
+    <div class="tag-ribbon">
+      <div class="tag-ribbon-text">Most Booked</div>
+      <svg width="12" height="24" viewBox="0 0 12 24"><path d="M0 0h8C10 0 12 2 10 4L1 23C0.5 24 0 24 0 24V0z" fill="#001325"/></svg>
+    </div>
+    <div class="tag-ribbon">
+      <div class="tag-ribbon-text">Member Deal</div>
+      <svg width="12" height="24" viewBox="0 0 12 24"><path d="M0 0h8C10 0 12 2 10 4L1 23C0.5 24 0 24 0 24V0z" fill="#001325"/></svg>
+    </div>
+    <span class="tag-badge">-30%</span>
+    <span class="tag-member">Member Deal</span>
+    <span class="tag-green">Free Cancel</span>
+    <div class="spec">
+      <b>Arrow ribbon (top-left of card images):</b><br>
+      bg: #001325 (navy), 24px tall<br>
+      SVG arrow: path="M0 0h8C10 0 12 2 10 4L1 23..."<br><br>
+      <b>Discount badge:</b> bg #d80027 (red), radius 6px<br>
+      <b>Member badge:</b> bg #ede9ff, color #5239ed<br>
+      <b>Green badge:</b> bg #d1fae5, color #065f46
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ FILTER CHIPS ════════ -->
+<div class="section">
+  <div class="section-label">Filter Chips (scrollable row)</div>
+  <div class="h-scroll">
+    <button class="filter-chip active">All</button>
+    <button class="filter-chip">Hotels</button>
+    <button class="filter-chip">Resorts</button>
+    <button class="filter-chip">Boutique</button>
+    <button class="filter-chip">5-Star</button>
+    <button class="filter-chip">Beach</button>
+    <button class="filter-chip">Flash Deals</button>
+    <button class="filter-chip">Members Only</button>
+  </div>
+  <div class="spec" style="margin-top:12px">
+    height: 32px · padding: 0 14px · border-radius: 99px (pill)<br>
+    Default: border 1px solid #d1d5db, bg #fff, color #374151<br>
+    Active: bg #5239ed, no border, color #fff<br>
+    Overflow: scroll, no scrollbar
+  </div>
+</div>
+
+
+<!-- ════════ BUTTONS ════════ -->
+<div class="section">
+  <div class="section-label">Buttons</div>
+  <div class="row" style="align-items:flex-start;gap:24px">
+    <div class="col">
+      <button class="btn btn-primary btn-lg">Explore deals →</button>
+      <button class="btn btn-primary btn-sm">Book now</button>
+      <button class="btn btn-secondary btn-lg">View map</button>
+      <button class="btn btn-secondary btn-sm">Filter</button>
+      <button class="btn btn-ghost btn-lg">Share</button>
+      <button class="btn btn-danger btn-sm">Cancel booking</button>
+      <div style="background:#5239ed;padding:10px;border-radius:10px;display:inline-flex;gap:8px">
+        <button class="btn btn-on-dark btn-sm">See deals →</button>
+      </div>
+    </div>
+    <div class="spec">
+      <b>Primary:</b> bg #5239ed → hover #3611a3 → active #200b41<br>
+      <b>Secondary:</b> border 1px solid #005eb8, color #005eb8<br>
+      <b>Ghost:</b> color #005eb8, hover bg #ccdff1<br>
+      <b>On-dark:</b> bg rgba(255,255,255,.15), border rgba(255,255,255,.4)<br>
+      <b>Danger:</b> bg #d80027<br><br>
+      border-radius: 12px (all variants)<br>
+      Large: height 48px, 16px font, padding 12px 20px<br>
+      Small: height 32px, 14px font, padding 4px 12px<br>
+      Disabled: bg #e5e7eb, color #9ca3af
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ INPUTS ════════ -->
+<div class="section">
+  <div class="section-label">Inputs &amp; Forms</div>
+  <div class="row" style="align-items:flex-start;gap:24px">
+    <div class="col" style="max-width:280px;width:280px">
+      <input class="input" placeholder="City, hotel or landmark">
+      <input class="input focused" value="Paris, France">
+      <input class="input error" value="Invalid date">
+      <input class="input disabled" disabled value="Not available">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="search-input" placeholder="Find deals for Dubai…">
+      </div>
+      <div class="counter">
+        <button class="counter-btn">−</button>
+        <div class="counter-val">2</div>
+        <button class="counter-btn">+</button>
+      </div>
+    </div>
+    <div class="spec">
+      <b>Default:</b> height 44px, radius 12px, border 1px solid #d1d5db<br>
+      <b>Focused:</b> border 2px solid #9895ff<br>
+        &nbsp; + box-shadow: 0 0 0 3px rgba(82,57,237,.10)<br>
+      <b>Error:</b> border 1.5px solid #d80027<br>
+      <b>Disabled:</b> bg #f3f4f6, color #9ca3af<br><br>
+      <b>Search input:</b> border 2px solid #9895ff (always)<br>
+        padding-left: 38px, icon at left: 12px<br><br>
+      <b>Counter:</b> border 1px solid #d1d5db, radius 12px<br>
+        buttons: 44×44px, bg #f9fafb<br>
+        value: min-width 44px, 16px font-weight 500
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ TABS ════════ -->
+<div class="section">
+  <div class="section-label">Tabs</div>
+  <div style="max-width:360px">
+    <div class="tabs">
+      <button class="tab-item active">Overview</button>
+      <button class="tab-item">Rooms</button>
+      <button class="tab-item">Reviews</button>
+    </div>
+  </div>
+  <div class="spec" style="margin-top:12px">
+    height: 40px · border-bottom: 2px · font 13px<br>
+    Active: border-color #5239ed, color #5239ed, weight 700<br>
+    Inactive: color #6b7280, weight 500
+  </div>
+</div>
+
+
+<!-- ════════ DISCOVERY CARD ════════ -->
+<div class="section">
+  <div class="section-label">Discovery Card — Vertical (mobile carousels, featured sections)</div>
+  <div class="row" style="align-items:flex-start;gap:20px;flex-wrap:wrap">
+    <!-- Card 1: with tag -->
+    <div class="card-discovery">
+      <div class="card-discovery-img">
+        <div class="card-play">
+          <div class="play-btn">
+            <svg width="12" height="14" viewBox="0 0 12 14" fill="#fff"><path d="M2 1l10 6-10 6V1z"/></svg>
+          </div>
+        </div>
+        <div class="card-tag">
+          <div class="card-tag-text">Most Booked</div>
+          <svg width="12" height="24" viewBox="0 0 12 24"><path d="M0 0h8C10 0 12 2 10 4L1 23C0.5 24 0 24 0 24V0z" fill="#001325"/></svg>
+        </div>
+        <button class="card-heart">♡</button>
+      </div>
+      <div class="card-discovery-body">
+        <div class="card-name">Sofitel Dubai The Obelisk</div>
+        <div class="card-loc"><div class="loc-dot"></div>Dubai, UAE</div>
+        <div class="stars" style="margin-bottom:4px">
+          <span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span>
+        </div>
+        <div class="card-score-row">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#005eb8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span style="font-size:12px;font-weight:500;color:#111827">9.2</span>
+          <span style="font-size:11px;color:#9ca3af">2,341 reviews</span>
+        </div>
+        <div class="card-price-row">
+          <span class="card-orig">$280</span>
+          <span class="card-price">$199</span>
+          <span class="card-per">/night</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: no tag -->
+    <div class="card-discovery">
+      <div class="card-discovery-img" style="background:linear-gradient(160deg,#34d399 0%,#065f46 100%)">
+        <div class="card-play">
+          <div class="play-btn">
+            <svg width="12" height="14" viewBox="0 0 12 14" fill="#fff"><path d="M2 1l10 6-10 6V1z"/></svg>
+          </div>
+        </div>
+        <button class="card-heart">♡</button>
+      </div>
+      <div class="card-discovery-body">
+        <div class="card-name">Four Seasons Bali at Sayan</div>
+        <div class="card-loc"><div class="loc-dot"></div>Ubud, Bali</div>
+        <div class="stars" style="margin-bottom:4px">
+          <span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span>
+        </div>
+        <div class="card-price-row">
+          <span class="card-price">$420</span>
+          <span class="card-per">/night</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <b>Container:</b> width 176px, no border-radius on container<br>
+      <b>Image:</b> height 220px, border-radius 8px, overflow hidden<br>
+      <b>Play button:</b> 36×36px, bg rgba(255,255,255,.25), radius 99px<br>
+      <b>Heart:</b> 30×30px, top 8 right 8, bg rgba(255,255,255,.85)<br>
+      <b>Tag ribbon:</b> top-left, navy #001325, height 24px + arrow SVG<br>
+      <b>Body:</b> padding-top 8px only (no card bg — content is naked below image)<br>
+      <b>Location:</b> 8px purple dot + text, font 12px #6b7280<br>
+      <b>Price:</b> right-aligned, 18px font-weight 500<br>
+      <b>Score:</b> blue star icon + number inline, not the badge atom
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ SEARCH RESULT CARD ════════ -->
+<div class="section">
+  <div class="section-label">Search Result Card — Horizontal (search results list)</div>
+  <div class="row" style="align-items:flex-start;gap:20px;flex-wrap:wrap">
+    <!-- Selected/top result -->
+    <div class="card-search selected">
+      <div class="card-search-img">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+          <div class="play-btn">
+            <svg width="10" height="12" viewBox="0 0 10 12" fill="#fff"><path d="M1 1l8 5-8 5V1z"/></svg>
+          </div>
+        </div>
+        <div class="card-tag" style="top:0;left:0">
+          <div class="card-tag-text" style="font-size:9px">Most Booked</div>
+          <svg width="10" height="20" viewBox="0 0 10 20"><path d="M0 0h7C8.5 0 10 2 8 4L1 19C0.5 20 0 20 0 20V0z" fill="#001325"/></svg>
+        </div>
+      </div>
+      <div class="card-search-body">
+        <div>
+          <div class="card-search-name">Sofitel Dubai The Obelisk</div>
+          <div class="card-loc" style="font-size:11px"><svg width="10" height="12" viewBox="0 0 12 14" fill="none"><path d="M6 0C3.24 0 1 2.24 1 5c0 3.75 5 9 5 9s5-5.25 5-9C11 2.24 8.76 0 6 0zm0 6.5A1.5 1.5 0 114.5 5 1.5 1.5 0 016 6.5z" fill="#9ca3af"/></svg>Dubai, UAE</div>
+          <div class="stars" style="margin:3px 0">
+            <span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px">
+            <span style="background:#f3f4f6;color:#374151;border-radius:4px;font-size:9px;padding:2px 5px">Pool</span>
+            <span style="background:#f3f4f6;color:#374151;border-radius:4px;font-size:9px;padding:2px 5px">Spa</span>
+            <span style="background:#f3f4f6;color:#374151;border-radius:4px;font-size:9px;padding:2px 5px">Gym</span>
+          </div>
+        </div>
+        <div class="card-search-footer">
+          <div style="display:flex;align-items:center;gap:4px">
+            <div class="score-badge">9.2</div>
+            <span style="font-size:10px;color:#6b7280">2,341</span>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:10px;color:#9ca3af;text-decoration:line-through">$280</div>
+            <div class="card-search-price">$199</div>
+            <div style="font-size:9px;color:#9ca3af">/night</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Regular result -->
+    <div class="card-search">
+      <div class="card-search-img" style="background:linear-gradient(160deg,#60a5fa 0%,#1d4ed8 100%)">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+          <div class="play-btn">
+            <svg width="10" height="12" viewBox="0 0 10 12" fill="#fff"><path d="M1 1l8 5-8 5V1z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="card-search-body">
+        <div>
+          <div class="card-search-name">Marina Bay Sands</div>
+          <div class="card-loc" style="font-size:11px"><svg width="10" height="12" viewBox="0 0 12 14" fill="none"><path d="M6 0C3.24 0 1 2.24 1 5c0 3.75 5 9 5 9s5-5.25 5-9C11 2.24 8.76 0 6 0zm0 6.5A1.5 1.5 0 114.5 5 1.5 1.5 0 016 6.5z" fill="#9ca3af"/></svg>Singapore</div>
+          <div class="stars" style="margin:3px 0">
+            <span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gray">★</span>
+          </div>
+        </div>
+        <div class="card-search-footer">
+          <div style="display:flex;align-items:center;gap:4px">
+            <div class="score-badge">8.9</div>
+            <span style="font-size:10px;color:#6b7280">5,421</span>
+          </div>
+          <div style="text-align:right">
+            <div class="card-search-price">$310</div>
+            <div style="font-size:9px;color:#9ca3af">/night</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <b>Container:</b> border-radius 8px, border 1px solid #e5e7eb<br>
+      box-shadow: 0 2px 8px rgba(0,0,0,.06)<br>
+      <b>Selected/first:</b> border-color #5239ed (purple)<br>
+      <b>Image:</b> width 110px, full height, has play button overlay<br>
+      <b>Amenity chips:</b> bg #f3f4f6, radius 4px, font 9px (NOT pills)<br>
+      <b>Score:</b> score-badge atom (bottom-left cut corner)<br><br>
+      ⚠ Search results are HORIZONTAL cards, NOT a grid of vertical cards.
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ DEAL CARD ════════ -->
+<div class="section">
+  <div class="section-label">Deal Card (deals feed)</div>
+  <div class="row" style="align-items:flex-start;gap:20px;flex-wrap:wrap">
+    <div class="card-deal">
+      <div class="card-deal-hero">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+          <div style="width:44px;height:44px;border-radius:99px;background:rgba(0,0,0,.3);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center">
+            <svg width="14" height="18" viewBox="0 0 14 18" fill="#fff"><path d="M2 1l11 8-11 8V1z"/></svg>
+          </div>
+        </div>
+        <div class="card-deal-off">-40%</div>
+        <div class="card-deal-tag">Flash Deal</div>
+        <div class="card-deal-timer">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <span style="font-size:10px;color:#fff;font-weight:500">Ends in 6h 42m</span>
+        </div>
+      </div>
+      <div class="card-deal-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:#111827;margin-bottom:2px">Santorini Cave Suite</div>
+            <div style="display:flex;align-items:center;gap:3px">
+              <svg width="10" height="12" viewBox="0 0 12 14" fill="none"><path d="M6 0C3.24 0 1 2.24 1 5c0 3.75 5 9 5 9s5-5.25 5-9C11 2.24 8.76 0 6 0zm0 6.5A1.5 1.5 0 114.5 5 1.5 1.5 0 016 6.5z" fill="#9ca3af"/></svg>
+              <span style="font-size:12px;color:#6b7280">Oia, Greece</span>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:#9ca3af">2 nights</div>
+            <div style="font-size:20px;font-weight:700;color:#111827">$310</div>
+          </div>
+        </div>
+        <p style="font-size:13px;color:#374151;margin-bottom:10px;line-height:1.5">Iconic cliffside villas overlooking the Aegean Sea.</p>
+        <div class="card-deal-footer">
+          <div style="display:flex;gap:6px">
+            <span class="pill">Free cancel</span>
+            <span class="pill">Breakfast</span>
+          </div>
+          <button class="btn btn-primary btn-sm" style="border-radius:10px">Book now →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <b>Container:</b> radius 12px, box-shadow: 0 2px 12px rgba(0,0,0,.07)<br>
+      <b>Hero image:</b> height 150px, gradient bg, play button (44×44px)<br>
+      <b>Discount badge:</b> bg #d80027, top-left, radius 6px<br>
+      <b>Tag badge:</b> bg rgba(0,0,0,.4) + blur, top-right<br>
+      <b>Timer:</b> clock icon + text, bottom-left, color white<br>
+      <b>CTA:</b> bg #5239ed, radius 10px, right-aligned
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ BANNERS ════════ -->
+<div class="section">
+  <div class="section-label">Banners</div>
+  <div class="row" style="align-items:flex-start;gap:20px;flex-wrap:wrap">
+    <!-- Flash Sale -->
+    <div class="flash-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div>
+          <div style="font-size:10px;color:rgba(255,255,255,.65);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">⚡ Flash Sale</div>
+          <div style="font-size:16px;font-weight:700;color:#fff">Up to 40% off — ends soon</div>
+        </div>
+        <div class="flash-chips">
+          <div class="flash-chip">06h</div>
+          <div class="flash-chip">42m</div>
+          <div class="flash-chip">17s</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Deal Banner (home) -->
+    <div class="deal-banner">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5239ed" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        <span style="font-size:14px;font-weight:700;color:#111827">Today's best deals</span>
+      </div>
+      <div style="font-size:22px;font-weight:700;color:#111827;line-height:1.25;margin-bottom:6px">
+        Up to 50% Luxury<br>European Stays Today
+      </div>
+      <div style="font-size:13px;color:#374151;margin-bottom:14px">Available for a limited time.</div>
+      <button class="btn btn-primary btn-sm">All deals →</button>
+    </div>
+
+    <div class="spec">
+      <b>Flash sale:</b><br>
+      bg: linear-gradient(135deg, #200b41 0%, #5239ed 100%)<br>
+      radius: 12px, countdown chips: rgba(255,255,255,.15)<br><br>
+      <b>Home deal banner:</b><br>
+      bg: #dde6ff (purple tint), radius: 12px<br>
+      headline: 22px 700, CTA: #5239ed button
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ HERO + BRIDGING SEARCH ════════ -->
+<div class="section">
+  <div class="section-label">Hero Section + Bridging Search Bar</div>
+  <div class="row" style="align-items:flex-start;gap:20px;flex-wrap:wrap">
+    <div class="hero-demo">
+      <div style="font-size:28px;font-weight:700;line-height:1.25;color:#fff;margin-bottom:12px">
+        Members Save Big,<br>up to 50% Off on stays!
+      </div>
+      <div class="hero-perks">
+        <div class="hero-perk"><span class="perk-check">✓</span><span class="perk-text">Best Price Guarantee</span></div>
+        <div class="hero-perk"><span class="perk-check">✓</span><span class="perk-text">24/7 WhatsApp support</span></div>
+        <div class="hero-perk"><span class="perk-check">✓</span><span class="perk-text">Instant Confirmation</span></div>
+      </div>
+      <button class="btn btn-on-dark btn-sm" style="margin-bottom:16px">See deals →</button>
+      <!-- Bridging search bar -->
+      <div class="bridge-search" style="margin:0 -0px">
+        <div class="bridge-search-inner">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" style="flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span style="margin-left:8px;font-size:14px;color:#6b7280">Find deals for <span style="color:#5239ed;font-weight:700">Dubai<span style="display:inline-block;width:2px;height:14px;background:#5239ed;margin-left:1px;vertical-align:middle;animation:blink 1s step-end infinite"></span></span></span>
+        </div>
+      </div>
+    </div>
+    <div class="spec" style="align-self:flex-start">
+      <b>Hero bg:</b> linear-gradient(160deg, #5239ed 0%, #200b41 100%)<br>
+      <b>Headline:</b> 28px 700 white<br>
+      <b>Perks:</b> ✓ in gold #e09804, text rgba(255,255,255,.88)<br>
+      <b>CTA on hero:</b> bg rgba(255,255,255,.15), border rgba(255,255,255,.5)<br><br>
+      <b>Bridging search bar:</b><br>
+      position: absolute at hero bottom, left:14 right:14<br>
+      height: 44px, radius: 12px<br>
+      border: 2px solid #9895ff (purple focus ring color always)<br>
+      box-shadow: 0 4px 12px rgba(82,57,237,.2)<br>
+      margin-bottom: -22px (overlaps content below by 22px)<br>
+      Uses typewriter animation cycling destinations
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ SECTION HEADER ════════ -->
+<div class="section">
+  <div class="section-label">Section Header</div>
+  <div style="background:#fff;padding:16px;border-radius:12px;max-width:393px">
+    <div class="section-header">
+      <span class="section-title">Top destinations</span>
+      <span class="section-see-all">See all →</span>
+    </div>
+    <div class="h-scroll">
+      <div style="width:80px;height:40px;border-radius:8px;background:#ede9ff;flex-shrink:0"></div>
+      <div style="width:80px;height:40px;border-radius:8px;background:#dde6ff;flex-shrink:0"></div>
+      <div style="width:80px;height:40px;border-radius:8px;background:#d1fae5;flex-shrink:0"></div>
+    </div>
+  </div>
+  <div class="spec" style="margin-top:12px">
+    display:flex; justify-content:space-between<br>
+    Title: 16px 700 #111827<br>
+    "See all →": 13px 500 #005eb8 (blue, not purple)
+  </div>
+</div>
+
+
+<!-- ════════ BOTTOM NAV ════════ -->
+<div class="section">
+  <div class="section-label">Bottom Navigation (mobile)</div>
+  <div style="background:#111827;padding:20px;border-radius:16px;display:inline-block">
+    <div class="bottom-nav">
+      <!-- Home (active) -->
+      <button class="nav-item">
+        <div class="nav-icon-wrap active">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#005eb8" stroke="#005eb8" stroke-width="1.8"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+        </div>
+        <span class="nav-label active">Home</span>
+      </button>
+      <!-- Aide -->
+      <button class="nav-item">
+        <div class="nav-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        </div>
+        <span class="nav-label">Aide</span>
+      </button>
+      <!-- FAB center -->
+      <div class="nav-fab">
+        <button class="fab-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <span class="nav-label" style="margin-top:2px">Explore</span>
+      </div>
+      <!-- Deals -->
+      <button class="nav-item">
+        <div class="nav-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <span class="nav-label">Deals</span>
+      </button>
+      <!-- More -->
+      <button class="nav-item">
+        <div class="nav-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.8"><circle cx="12" cy="5" r="1.5" fill="#6b7280"/><circle cx="12" cy="12" r="1.5" fill="#6b7280"/><circle cx="12" cy="19" r="1.5" fill="#6b7280"/></svg>
+        </div>
+        <span class="nav-label">More</span>
+      </button>
+    </div>
+  </div>
+  <div class="spec" style="margin-top:12px">
+    <b>Container:</b> height 80px, bg #fff<br>
+    border-top: 1px solid #eeede1<br>
+    box-shadow: 0 0 2px rgba(0,0,0,.16)<br><br>
+    <b>Nav item:</b> flex:1, 5 items total<br>
+    <b>Active indicator:</b> 40×28px pill, bg #e5e7eb, radius 12px<br>
+    Active icon/label: color #005eb8 (blue, not purple)<br>
+    Inactive: color #6b7280<br>
+    Label: font-size 10px<br><br>
+    <b>Center FAB:</b> 48×48px, bg #36118e, radius 99px<br>
+    margin-top: -12px (floats above nav bar)<br>
+    border: 2px solid #fff (white ring)<br>
+    box-shadow: 0 2px 8px rgba(54,17,142,.4)
+  </div>
+</div>
+
+
+<!-- ════════ HOTEL DETAIL CTA BAR ════════ -->
+<div class="section">
+  <div class="section-label">Sticky CTA Bar (Hotel Detail bottom)</div>
+  <div class="sticky-cta">
+    <div>
+      <div style="font-size:11px;color:#9ca3af;text-decoration:line-through">$280/night</div>
+      <div class="sticky-cta-price">$796</div>
+      <div class="sticky-cta-meta">4 nights · 2 guests</div>
+    </div>
+    <button class="btn btn-primary btn-lg" style="flex:1">Reserve now →</button>
+  </div>
+  <div class="spec" style="margin-top:12px">
+    padding: 12px 16px 20–28px (28px on mobile for home indicator)<br>
+    border-top: 1px solid #e5e7eb<br>
+    Price: 20px 700, strikethrough: 11px #9ca3af<br>
+    CTA button: flex:1, fills remaining space
+  </div>
+</div>
+
+
+<!-- ════════ REVIEW ITEM ════════ -->
+<div class="section">
+  <div class="section-label">Review Item</div>
+  <div style="background:#fff;padding:14px;border-radius:12px;max-width:360px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="avatar">S</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#111827">Sarah M.</div>
+          <div class="stars"><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span><span class="star-gold">★</span></div>
+        </div>
+      </div>
+      <span style="font-size:11px;color:#9ca3af">3d ago</span>
+    </div>
+    <p style="font-size:13px;color:#374151;line-height:1.5">Absolutely breathtaking. The service was impeccable and the views were unreal.</p>
+  </div>
+  <div class="spec" style="margin-top:12px">
+    Avatar: 32×32px, radius 99px, bg #5239ed, white initial, 13px 700<br>
+    Name: 13px 700 · Stars below name · Date: 11px #9ca3af<br>
+    Text: 13px #374151, line-height 1.5
+  </div>
+</div>
+
+
+<!-- ════════ ELEVATION ════════ -->
+<div class="section">
+  <div class="section-label">Elevation / Shadow</div>
+  <div class="row" style="align-items:flex-end;gap:24px">
+    <div style="text-align:center">
+      <div style="width:80px;height:60px;background:#fff;border-radius:8px;border:1px solid #e5e7eb;margin-bottom:8px"></div>
+      <div style="font-size:10px;color:#6b7280">Flat</div>
+      <div style="font-size:9px;color:#9ca3af">border 1px #e5e7eb</div>
+    </div>
+    <div style="text-align:center">
+      <div style="width:80px;height:60px;background:#fff;border-radius:8px;box-shadow:0px 6px 24px 0px rgba(11,12,21,0.10);margin-bottom:8px"></div>
+      <div style="font-size:10px;color:#6b7280">Raised ★</div>
+      <div style="font-size:9px;color:#9ca3af">0px 6px 24px .10</div>
+    </div>
+    <div style="text-align:center">
+      <div style="width:80px;height:60px;background:#fff;border-radius:8px;box-shadow:0px 0px 10px 0px rgba(0,0,0,0.15);margin-bottom:8px"></div>
+      <div style="font-size:10px;color:#6b7280">Overlay</div>
+      <div style="font-size:9px;color:#9ca3af">0 0 10px .15</div>
+    </div>
+    <div style="text-align:center">
+      <div style="width:80px;height:60px;background:#1a1d2e;border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 20px rgba(82,57,237,.12);margin-bottom:8px"></div>
+      <div style="font-size:10px;color:#6b7280">Dark (Etihad)</div>
+      <div style="font-size:9px;color:#9ca3af">inset top-edge glow</div>
+    </div>
+    <div class="spec" style="align-self:flex-start">
+      ★ Raised is the default card shadow<br><br>
+      Dark mode: NEVER use drop shadows<br>
+      Use inset top-edge + border-glow only.<br>
+      Etihad (dark brand) uses this automatically.
+    </div>
+  </div>
+</div>
+
+
+<style>
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+</style>
+
+</body>
+</html>

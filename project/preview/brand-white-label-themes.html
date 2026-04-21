@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Albert Sans',sans-serif; background:#f3f4f6; padding:16px; display:flex; gap:12px; flex-wrap:wrap; }
+/* Partner fonts */
+@font-face { font-family:'Etihad Altis'; src:url('../fonts/EtihadAltis-Medium.woff2') format('woff2'); font-weight:500; }
+@font-face { font-family:'Etihad Altis'; src:url('../fonts/EtihadAltis-Bold.woff2') format('woff2'); font-weight:700; }
+@font-face { font-family:'Tawuniya'; src:url('../fonts/Tawuniya-Regular.ttf') format('truetype'); font-weight:400; }
+@font-face { font-family:'Tawuniya'; src:url('../fonts/Tawuniya-Bold.ttf') format('truetype'); font-weight:700; }
+@font-face { font-family:'BentonSans'; src:url('../fonts/BentonSans-Regular.ttf') format('truetype'); font-weight:400; }
+@font-face { font-family:'BentonSans'; src:url('../fonts/BentonSans-Bold.ttf') format('truetype'); font-weight:700; }
+.theme-card { width:155px; border-radius:12px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,.10); flex-shrink:0; }
+.theme-header { padding:12px; display:flex; flex-direction:column; gap:6px; }
+.theme-name { font-size:11px; font-weight:700; }
+.theme-sub { font-size:9px; opacity:.7; }
+.theme-body { background:#fff; padding:10px; }
+.mini-btn { display:inline-block; padding:5px 12px; border-radius:var(--r,12px); font-family:'Roboto',sans-serif; font-size:11px; font-weight:500; cursor:pointer; margin-bottom:6px; }
+.mini-input { width:100%; height:30px; border-radius:var(--r,12px); border:1px solid #d1d5db; padding:0 8px; font-size:11px; margin-bottom:6px; }
+.mini-badge { display:inline-block; border-radius:99px; font-size:9px; font-weight:700; padding:2px 6px; }
+.theme-footer { height:28px; display:flex; align-items:center; justify-content:space-around; padding:0 8px; }
+.nav-dot { width:28px; height:28px; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.nav-icon { width:14px; height:14px; border-radius:3px; opacity:.4; }
+.nav-icon.active { opacity:1; }
+.nav-label { font-size:7px; opacity:.7; }
+</style></head><body>
+
+<!-- Unravel default -->
+<div class="theme-card">
+  <div class="theme-header" style="background:#5239ed;color:#fff">
+    <div class="theme-name">Unravel</div>
+    <div class="theme-sub">Default · Purple · 12px radius</div>
+  </div>
+  <div class="theme-body">
+    <div class="mini-btn" style="background:#5239ed;color:#fff;--r:12px">Book now</div>
+    <input class="mini-input" style="--r:12px" placeholder="Search…">
+    <div class="mini-badge" style="background:#ede9ff;color:#5239ed">Member Deal</div>
+  </div>
+  <div class="theme-footer" style="background:#fff;border-top:1px solid #eeedf1">
+    <div class="nav-dot"><div class="nav-icon active" style="background:#5239ed"></div><div class="nav-label" style="color:#5239ed">Home</div></div>
+    <div class="nav-dot"><div class="nav-icon" style="background:#9ca3af"></div><div class="nav-label" style="color:#9ca3af">Search</div></div>
+    <div class="nav-dot"><div class="nav-icon" style="background:#9ca3af"></div><div class="nav-label" style="color:#9ca3af">Deals</div></div>
+  </div>
+</div>
+
+<!-- Amex -->
+<div class="theme-card">
+  <div class="theme-header" style="background:#006fcf;color:#fff;font-family:'BentonSans',sans-serif">
+    <div class="theme-name">Amex</div>
+    <div class="theme-sub">Sharp · Blue · 2–4px · BentonSans</div>
+  </div>
+  <div class="theme-body" style="font-family:'BentonSans',sans-serif">
+    <div class="mini-btn" style="background:#006fcf;color:#fff;--r:3px;font-family:'BentonSans',sans-serif">Book now</div>
+    <input class="mini-input" style="--r:3px;font-family:'BentonSans',sans-serif" placeholder="Search…">
+    <div class="mini-badge" style="background:#e6f0fa;color:#006fcf;border-radius:3px;font-family:'BentonSans',sans-serif">Member Deal</div>
+  </div>
+  <div class="theme-footer" style="background:#fff;border-top:1px solid #e5e7eb">
+    <div class="nav-dot"><div class="nav-icon active" style="background:#006fcf"></div><div class="nav-label" style="color:#006fcf">Home</div></div>
+    <div class="nav-dot"><div class="nav-icon" style="background:#9ca3af"></div><div class="nav-label" style="color:#9ca3af">Search</div></div>
+    <div class="nav-dot"><div class="nav-icon" style="background:#9ca3af"></div><div class="nav-label" style="color:#9ca3af">Deals</div></div>
+  </div>
+</div>
+
+<!-- Tawuniya -->
+<div class="theme-card">
+  <div class="theme-header" style="background:#0033a0;color:#fff;font-family:'Tawuniya',sans-serif">
+    <div class="theme-name">Tawuniya</div>
+    <div class="theme-sub">Rounded · pill · Tawuniya</div>
+  </div>
+  <div class="theme-body" style="font-family:'Tawuniya',sans-serif">
+    <div class="mini-btn" style="background:#0033a0;color:#fff;--r:999px;font-family:'Tawuniya',sans-serif">Book now</div>
+    <input class="mini-input" style="--r:999px;font-family:'Tawuniya',sans-serif" placeholder="Search…">
+    <div class="mini-badge" style="background:#e6eaf8;color:#0033a0;font-family:'Tawuniya',sans-serif">Member Deal</div>
+  </div>
+  <div class="theme-footer" style="background:#fff;border-top:1px solid #e5e7eb">
+    <div class="nav-dot"><div class="nav-icon active" style="background:#0033a0"></div><div class="nav-label" style="color:#0033a0">Home</div></div>
+    <div class="nav-dot"><div class="nav-icon" style="background:#9ca3af"></div><div class="nav-label" style="color:#9ca3af">Search</div></div>
+    <div class="nav-dot"><div class="nav-icon" style="background:#9ca3af"></div><div class="nav-label" style="color:#9ca3af">Deals</div></div>
+  </div>
+</div>
+
+<!-- Etihad (dark) -->
+<div class="theme-card">
+  <div class="theme-header" style="background:#0f0f14;color:#c9a84c;border-bottom:1px solid #c9a84c22;font-family:'Etihad Altis',sans-serif">
+    <div class="theme-name">Etihad</div>
+    <div class="theme-sub" style="color:#ffffff60">Dark · Gold · Etihad Altis</div>
+  </div>
+  <div class="theme-body" style="background:#1a1a22;font-family:'Etihad Altis',sans-serif">
+    <div class="mini-btn" style="background:#c9a84c;color:#0a0a0a;--r:12px;font-family:'Etihad Altis',sans-serif">Book now</div>
+    <input class="mini-input" style="--r:12px;background:#0f0f14;color:#f9fafb;border-color:#ffffff20;font-family:'Etihad Altis',sans-serif" placeholder="Search…">
+    <div class="mini-badge" style="background:#c9a84c22;color:#c9a84c;font-family:'Etihad Altis',sans-serif">Premium</div>
+  </div>
+  <div class="theme-footer" style="background:#0f0f14;border-top:1px solid #ffffff10">
+    <div class="nav-dot"><div class="nav-icon active" style="background:#c9a84c"></div><div class="nav-label" style="color:#c9a84c">Home</div></div>
+    <div class="nav-dot"><div class="nav-icon" style="background:#ffffff30"></div><div class="nav-label" style="color:#ffffff40">Search</div></div>
+    <div class="nav-dot"><div class="nav-icon" style="background:#ffffff30"></div><div class="nav-label" style="color:#ffffff40">Deals</div></div>
+  </div>
+</div>
+</body></html>

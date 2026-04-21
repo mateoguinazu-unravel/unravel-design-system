@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-server/
+dist-cli/
+data/
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example
+lucent-engage/

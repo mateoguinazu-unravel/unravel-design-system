@@ -1,0 +1,528 @@
+/**
+ * Unravel Design System — Colors & Typography
+ * White-label travel OS design system
+ * Figma source: [DS] Unravel (White Label).fig
+ *
+ * Architecture: Two-tier token system.
+ * Always use SEMANTIC tokens in components; never reach for Primitives directly.
+ */
+
+/* ─────────────────────────────────────────────────────
+   ALBERT SANS — Local woff2 (offline-safe)
+   Roboto still loaded from Google Fonts (UI secondary).
+   Brand partners use their own fonts (see README).
+───────────────────────────────────────────────────── */
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-regular.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-italic.woff2') format('woff2'); font-weight:400; font-style:italic; font-display:swap; }
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-300.woff2') format('woff2'); font-weight:300; font-style:normal; font-display:swap; }
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-300italic.woff2') format('woff2'); font-weight:300; font-style:italic; font-display:swap; }
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-500.woff2') format('woff2'); font-weight:500; font-style:normal; font-display:swap; }
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-500italic.woff2') format('woff2'); font-weight:500; font-style:italic; font-display:swap; }
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-600.woff2') format('woff2'); font-weight:600; font-style:normal; font-display:swap; }
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-600italic.woff2') format('woff2'); font-weight:600; font-style:italic; font-display:swap; }
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-700.woff2') format('woff2'); font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-700italic.woff2') format('woff2'); font-weight:700; font-style:italic; font-display:swap; }
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-800.woff2') format('woff2'); font-weight:800; font-style:normal; font-display:swap; }
+@font-face { font-family:'Albert Sans'; src:url('fonts/albert-sans-v4-latin-900.woff2') format('woff2'); font-weight:900; font-style:normal; font-display:swap; }
+
+/* Roboto — UI secondary font (CDN; replace with local if needed) */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+/* ─────────────────────────────────────────────────────
+   PARTNER FONTS — loaded locally
+   Apply via [data-brand="X"] on <body> or root element
+───────────────────────────────────────────────────── */
+
+/* Etihad Altis */
+@font-face { font-family:'Etihad Altis'; src:url('fonts/EtihadAltis-Light.woff2') format('woff2'), url('fonts/EtihadAltis-Light.otf') format('opentype'); font-weight:300; font-style:normal; font-display:swap; }
+@font-face { font-family:'Etihad Altis'; src:url('fonts/EtihadAltis-Text.woff2') format('woff2'), url('fonts/EtihadAltis-Text.otf') format('opentype'); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:'Etihad Altis'; src:url('fonts/EtihadAltis-Book.woff2') format('woff2'); font-weight:450; font-style:normal; font-display:swap; }
+@font-face { font-family:'Etihad Altis'; src:url('fonts/EtihadAltis-Medium.woff2') format('woff2'); font-weight:500; font-style:normal; font-display:swap; }
+@font-face { font-family:'Etihad Altis'; src:url('fonts/EtihadAltis-Bold.woff2') format('woff2'); font-weight:700; font-style:normal; font-display:swap; }
+
+/* Tawuniya */
+@font-face { font-family:'Tawuniya'; src:url('fonts/Tawuniya-Thin.ttf') format('truetype'); font-weight:100; font-style:normal; font-display:swap; }
+@font-face { font-family:'Tawuniya'; src:url('fonts/Tawuniya-ExtraLight.ttf') format('truetype'); font-weight:200; font-style:normal; font-display:swap; }
+@font-face { font-family:'Tawuniya'; src:url('fonts/Tawuniya-Light.ttf') format('truetype'); font-weight:300; font-style:normal; font-display:swap; }
+@font-face { font-family:'Tawuniya'; src:url('fonts/Tawuniya-Regular.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:'Tawuniya'; src:url('fonts/Tawuniya-Medium.ttf') format('truetype'); font-weight:500; font-style:normal; font-display:swap; }
+@font-face { font-family:'Tawuniya'; src:url('fonts/Tawuniya-Bold.ttf') format('truetype'); font-weight:700; font-style:normal; font-display:swap; }
+
+/* ING Me */
+@font-face { font-family:'ING Me'; src:url('fonts/INGMe-Regular.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:'ING Me'; src:url('fonts/INGMe-Italic.ttf') format('truetype'); font-weight:400; font-style:italic; font-display:swap; }
+@font-face { font-family:'ING Me'; src:url('fonts/INGMe-Bold.ttf') format('truetype'); font-weight:700; font-style:normal; font-display:swap; }
+
+/* ING Display */
+@font-face { font-family:'ING Display'; src:url('fonts/INGDisplay-Bold.ttf') format('truetype'); font-weight:700; font-style:normal; font-display:swap; }
+
+/* BentonSans (Amex) */
+@font-face { font-family:'BentonSans'; src:url('fonts/BentonSans-Regular.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:'BentonSans'; src:url('fonts/BentonSans-RegularItalic.ttf') format('truetype'); font-weight:400; font-style:italic; font-display:swap; }
+@font-face { font-family:'BentonSans'; src:url('fonts/BentonSans-Bold.ttf') format('truetype'); font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:'BentonSans'; src:url('fonts/BentonSans-BlackItalic.ttf') format('truetype'); font-weight:900; font-style:italic; font-display:swap; }
+
+
+/* ═══════════════════════════════════════════════════
+   TIER 1 — PRIMITIVE TOKENS
+   Raw values. Do NOT use these in components.
+═══════════════════════════════════════════════════ */
+:root {
+  /* Base */
+  --primitive-white: #ffffff;
+  --primitive-black: #000000;
+
+  /* Neutral (Gray scale) */
+  --primitive-neutral-50:  #f9fafb;
+  --primitive-neutral-100: #f3f4f6;
+  --primitive-neutral-200: #e5e7eb;
+  --primitive-neutral-300: #d1d5db;
+  --primitive-neutral-400: #9ca3af;
+  --primitive-neutral-500: #6b7280;
+  --primitive-neutral-600: #4b5563;
+  --primitive-neutral-700: #374151;
+  --primitive-neutral-800: #1f2937;
+  --primitive-neutral-900: #111827;
+
+  /* Purple (Unravel Brand Primary) */
+  --primitive-purple-50:  #ede9ff;
+  --primitive-purple-100: #ddd6fe;
+  --primitive-purple-200: #c4b5fd;
+  --primitive-purple-300: #a78bfa;
+  --primitive-purple-400: #8b5cf6;
+  --primitive-purple-500: #6b47f5;   /* Unravel purple mid */
+  --primitive-purple-600: #5239ed;   /* PRIMARY — rgb(82,57,237) */
+  --primitive-purple-700: #3611a3;
+  --primitive-purple-800: #200b41;   /* deep dark — rgb(32,11,65) */
+  --primitive-purple-900: #12042e;
+
+  /* Blue (Action / Secondary) */
+  --primitive-blue-50:  #ccdff1;     /* rgb(204,223,241) */
+  --primitive-blue-100: #99bfe3;
+  --primitive-blue-200: #5e93c9;
+  --primitive-blue-300: #006fcf;     /* rgb(0,111,207) */
+  --primitive-blue-400: #005eb8;     /* rgb(0,94,184) */
+  --primitive-blue-500: #0052b4;     /* rgb(0,82,180) */
+  --primitive-blue-600: #004b93;
+
+  /* Red (Error / Danger) */
+  --primitive-red-500: #d80027;      /* rgb(216,0,39) */
+  --primitive-red-600: #b0001e;
+
+  /* Green (Success) */
+  --primitive-green-100: #c0d9cf;    /* rgb(192,218,207) */
+  --primitive-green-500: #10b981;
+  --primitive-green-600: #059669;
+
+  /* Gold (Premium / Ratings) */
+  --primitive-gold-100: #eee4d3;
+  --primitive-gold-400: #ffd467;     /* rgb(255,212,103) */
+  --primitive-gold-500: #e09804;     /* rgb(224,152,4) */
+
+  /* Orange */
+  --primitive-orange-500: #ff7139;   /* rgb(255,113,57) */
+
+  /* Yellow */
+  --primitive-yellow-300: #ffda44;   /* rgb(255,218,68) */
+  --primitive-yellow-400: #d3c910;   /* rgb(211,201,16) */
+}
+
+
+/* ═══════════════════════════════════════════════════
+   TIER 2 — SEMANTIC TOKENS (Light Mode)
+   Always use these in component code.
+═══════════════════════════════════════════════════ */
+:root {
+  /* ── Brand ── */
+  --color-brand-primary:       var(--primitive-purple-600);   /* #5239ed */
+  --color-brand-primary-dark:  var(--primitive-purple-700);
+  --color-brand-deep:          var(--primitive-purple-800);   /* #200b41 */
+  --color-brand-on-primary:    var(--primitive-white);        /* text on purple bg */
+
+  /* ── Action (interactive) ── */
+  --color-action-default:      var(--primitive-blue-400);     /* #005eb8 */
+  --color-action-hover:        var(--primitive-blue-600);
+  --color-action-focus:        var(--primitive-blue-400);
+  --color-action-disabled:     var(--primitive-neutral-400);
+
+  /* ── Surface ── */
+  --surface-default:    var(--primitive-white);
+  --surface-subtle:     var(--primitive-neutral-50);
+  --surface-raised:     var(--primitive-white);
+  --surface-overlay:    var(--primitive-white);
+  --surface-inverse:    var(--primitive-neutral-900);
+  --surface-brand:      var(--primitive-purple-600);
+
+  /* ── Elevation / Shadow ── */
+  --elevation-default: none;
+  --elevation-raised:  0px 6px 24px 0px rgba(11,12,21,0.10);
+  --elevation-overlay: 0px 0px 10px 0px rgba(0,0,0,0.15);
+  --elevation-subtle:  0px 1px 2px 0px rgba(16,24,40,0.05);
+
+  /* ── Border ── */
+  --border-default:    var(--primitive-neutral-300);          /* #d1d5db */
+  --border-subtle:     var(--primitive-neutral-200);          /* #e5e7eb */
+  --border-strong:     var(--primitive-neutral-400);
+  --border-brand:      var(--primitive-purple-600);
+  --border-action:     var(--primitive-blue-400);
+  --border-focus:      var(--primitive-blue-400);
+  --border-disabled:   var(--primitive-neutral-300);
+
+  /* ── Text ── */
+  --text-primary:      var(--primitive-neutral-900);          /* #111827 */
+  --text-secondary:    var(--primitive-neutral-500);          /* #6b7280 */
+  --text-tertiary:     var(--primitive-neutral-400);
+  --text-inverse:      var(--primitive-white);
+  --text-brand:        var(--primitive-purple-600);
+  --text-action:       var(--primitive-blue-400);
+  --text-disabled:     var(--primitive-neutral-400);
+  --text-on-dark:      var(--primitive-neutral-100);
+
+  /* ── Feedback ── */
+  --color-success:      var(--primitive-green-500);
+  --color-success-bg:   var(--primitive-green-100);
+  --color-error:        var(--primitive-red-500);
+  --color-error-bg:     #ffe4e8;
+  --color-warning:      var(--primitive-yellow-400);
+  --color-warning-bg:   #fef9c3;
+  --color-info:         var(--primitive-blue-400);
+  --color-info-bg:      var(--primitive-blue-50);
+
+  /* ── Extended ── */
+  --color-gold:         var(--primitive-gold-500);
+  --color-gold-subtle:  var(--primitive-gold-100);
+  --color-orange:       var(--primitive-orange-500);
+}
+
+
+/* ═══════════════════════════════════════════════════
+   DARK MODE — LucentUI Protocol
+   Use top-edge white semi-transparent border for
+   elevation. Never use dark drop-shadows (#000).
+═══════════════════════════════════════════════════ */
+[data-theme="dark"], .dark {
+  --surface-default:    #0b0c15;
+  --surface-subtle:     #111827;
+  --surface-raised:     #1a1d2e;
+  --surface-overlay:    #1f2340;
+  --surface-inverse:    var(--primitive-white);
+
+  /* LucentUI elevation: top-edge glow instead of shadow */
+  --elevation-raised:  inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 20px rgba(82,57,237,0.12);
+  --elevation-overlay: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 24px rgba(82,57,237,0.18);
+
+  --border-default:    rgba(255,255,255,0.10);
+  --border-subtle:     rgba(255,255,255,0.06);
+
+  --text-primary:      #f9fafb;
+  --text-secondary:    #9ca3af;
+  --text-tertiary:     #6b7280;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   BORDER RADIUS TOKENS
+═══════════════════════════════════════════════════ */
+:root {
+  --radius-none:   0px;
+  --radius-xs:     4px;
+  --radius-sm:     6px;
+  --radius-md:     8px;
+  --radius-lg:     12px;    /* default card/button radius */
+  --radius-xl:     16px;
+  --radius-2xl:    20px;
+  --radius-3xl:    24px;
+  --radius-full:   9999px;  /* pill / capsule */
+
+  /* Semantic radius */
+  --radius-button-sm:   var(--radius-lg);   /* 12px */
+  --radius-button-lg:   var(--radius-lg);   /* 12px */
+  --radius-card:        var(--radius-lg);   /* 12px */
+  --radius-input:       var(--radius-lg);   /* 12px */
+  --radius-modal:       var(--radius-xl);   /* 16px */
+  --radius-badge:       var(--radius-full);
+  --radius-avatar:      var(--radius-full);
+}
+
+/* White-label radius overrides — apply via [data-brand="X"] */
+[data-brand="amex"] {
+  --font-brand:         'BentonSans', 'Helvetica Neue', sans-serif;
+  --radius-button-sm:   2px;
+  --radius-button-lg:   4px;
+  --radius-card:        4px;
+  --radius-input:       4px;
+  --radius-modal:       4px;
+}
+[data-brand="tawuniya"] {
+  --font-brand:         'Tawuniya', 'Albert Sans', sans-serif;
+  --radius-button-sm:   var(--radius-full);
+  --radius-button-lg:   var(--radius-full);
+  --radius-card:        var(--radius-3xl);
+  --radius-input:       var(--radius-3xl);
+  --radius-modal:       var(--radius-3xl);
+}
+[data-brand="etihad"] {
+  --font-brand:              'Etihad Altis', sans-serif;
+  --color-brand-primary:     #c9a84c;   /* gold */
+  --color-brand-on-primary:  #0a0a0a;
+  --surface-default:         #0f0f14;
+  --surface-subtle:          #1a1a22;
+}
+[data-brand="ing"] {
+  --font-brand:         'ING Me', sans-serif;
+  --font-display:       'ING Display', 'ING Me', sans-serif;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   SPACING SCALE
+   Usage: var(--space-lg) = 16px
+═══════════════════════════════════════════════════ */
+:root {
+  --space-none: 0px;
+  --space-2xs:  2px;
+  --space-xs:   4px;
+  --space-sm:   8px;
+  --space-md:   12px;
+  --space-lg:   16px;
+  --space-xl:   20px;
+  --space-2xl:  24px;
+  --space-3xl:  32px;
+  --space-4xl:  40px;
+  --space-5xl:  48px;
+  --space-6xl:  64px;
+  --space-7xl:  80px;
+  --space-8xl:  96px;
+  --space-9xl:  128px;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   TYPOGRAPHY SCALE
+   Primary: Albert Sans
+   Secondary / UI: Roboto
+   RTL: CSS logical properties used throughout
+═══════════════════════════════════════════════════ */
+:root {
+  --font-brand:  'Albert Sans', 'Albert Sans Fallback', sans-serif;
+  --font-ui:     'Roboto', 'Helvetica Neue', sans-serif;
+  --font-mono:   'Courier New', monospace;
+
+  /* Weights */
+  --fw-regular:   400;
+  --fw-medium:    500;
+  --fw-semibold:  600;
+  --fw-bold:      700;
+
+  /* Type scale */
+  --text-display-xl-size:   52px;
+  --text-display-xl-line:   64px;
+  --text-display-xl-weight: var(--fw-semibold);
+
+  --text-h1-size:    36px;
+  --text-h1-line:    56px;
+  --text-h1-weight:  var(--fw-semibold);
+
+  --text-h2-size:    32px;
+  --text-h2-line:    36px;
+  --text-h2-weight:  var(--fw-semibold);
+
+  --text-h3-size:    24px;
+  --text-h3-line:    32px;
+  --text-h3-weight:  var(--fw-bold);        /* also Medium, Regular variants */
+
+  --text-h4-size:    20px;
+  --text-h4-line:    28px;
+  --text-h4-weight:  var(--fw-bold);        /* also Medium */
+
+  --text-h5-size:    16px;
+  --text-h5-line:    24px;
+  --text-h5-weight:  var(--fw-bold);        /* also Medium */
+
+  --text-h6-size:    15px;
+  --text-h6-line:    20px;
+  --text-h6-weight:  var(--fw-bold);        /* also Medium */
+
+  --text-h7-size:    14px;
+  --text-h7-line:    16px;
+  --text-h7-weight:  var(--fw-bold);        /* also Medium */
+
+  --text-body1-size: 16px;
+  --text-body1-line: 24px;
+
+  --text-body2-size: 15px;
+  --text-body2-line: 22px;
+
+  --text-body3-size: 14px;
+  --text-body3-line: 20px;
+
+  --text-body4-size: 13px;
+  --text-body4-line: 18px;
+
+  --text-label-lg-size: 16px;
+  --text-label-lg-line: 20px;
+  --text-label-sm-size: 12px;
+  --text-label-sm-line: 16px;
+}
+
+/* ── Utility classes ── */
+.text-display-xl {
+  font-family: var(--font-brand);
+  font-size: var(--text-display-xl-size);
+  line-height: var(--text-display-xl-line);
+  font-weight: var(--text-display-xl-weight);
+  letter-spacing: -0.01em;
+}
+.text-h1 {
+  font-family: var(--font-brand);
+  font-size: var(--text-h1-size);
+  line-height: var(--text-h1-line);
+  font-weight: var(--text-h1-weight);
+}
+.text-h2 {
+  font-family: var(--font-brand);
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-line);
+  font-weight: var(--text-h2-weight);
+}
+.text-h3 {
+  font-family: var(--font-brand);
+  font-size: var(--text-h3-size);
+  line-height: var(--text-h3-line);
+  font-weight: var(--text-h3-weight);
+}
+.text-h4 {
+  font-family: var(--font-brand);
+  font-size: var(--text-h4-size);
+  line-height: var(--text-h4-line);
+  font-weight: var(--text-h4-weight);
+}
+.text-h5 {
+  font-family: var(--font-brand);
+  font-size: var(--text-h5-size);
+  line-height: var(--text-h5-line);
+  font-weight: var(--text-h5-weight);
+}
+.text-body1 {
+  font-family: var(--font-brand);
+  font-size: var(--text-body1-size);
+  line-height: var(--text-body1-line);
+  font-weight: var(--fw-regular);
+}
+.text-body3 {
+  font-family: var(--font-brand);
+  font-size: var(--text-body3-size);
+  line-height: var(--text-body3-line);
+  font-weight: var(--fw-regular);
+}
+.text-label {
+  font-family: var(--font-ui);
+  font-size: var(--text-label-sm-size);
+  line-height: var(--text-label-sm-line);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.02em;
+}
+
+/* ── RTL / i18n ── */
+/* Always use logical properties: margin-inline-start instead of margin-left, etc. */
+[dir="rtl"] {
+  --font-brand: 'Albert Sans', sans-serif; /* override with brand Arabic font if provided */
+}
+[data-brand="tawuniya"][dir="rtl"] {
+  --font-brand: 'Tawuniya', 'Albert Sans', sans-serif;
+}
+
+
+/* ═══════════════════════════════════════════════════
+   NAMING ALIASES — DESIGN_TOKENS.md compatibility
+   Both forms resolve to the same value.
+   Components may use either naming convention.
+═══════════════════════════════════════════════════ */
+:root {
+  /* Surface aliases */
+  --color-surface-default:  var(--surface-default);
+  --color-surface-subtle:   var(--surface-subtle);
+  --color-surface-raised:   var(--surface-raised);
+  --color-surface-overlay:  var(--surface-overlay);
+  --color-surface-inverse:  var(--surface-inverse);
+  --color-surface-brand:    var(--surface-brand);
+
+  /* Text aliases */
+  --color-text-primary:     var(--text-primary);
+  --color-text-secondary:   var(--text-secondary);
+  --color-text-tertiary:    var(--text-tertiary);
+  --color-text-inverse:     var(--text-inverse);
+  --color-text-brand:       var(--text-brand);
+  --color-text-action:      var(--text-action);
+  --color-text-disabled:    var(--text-disabled);
+  --color-text-on-dark:     var(--text-on-dark);
+
+  /* Border aliases */
+  --color-border-default:   var(--border-default);
+  --color-border-subtle:    var(--border-subtle);
+  --color-border-strong:    var(--border-strong);
+  --color-border-brand:     var(--border-brand);
+  --color-border-action:    var(--border-action);
+  --color-border-focus:     var(--border-focus);
+  --color-border-disabled:  var(--border-disabled);
+
+  /* Elevation scale (0–5) aliased from named tokens */
+  --elevation-0: var(--elevation-default);   /* flat — base layer */
+  --elevation-1: var(--elevation-subtle);    /* 0px 1px 2px — list items, inline dividers */
+  --elevation-2: var(--elevation-raised);    /* 0px 6px 24px — cards, panels */
+  --elevation-3: 0px 8px 32px rgba(11,12,21,0.12);   /* floating elements */
+  --elevation-4: 0px 12px 40px rgba(11,12,21,0.16);  /* sticky headers, popovers */
+  --elevation-5: var(--elevation-overlay);   /* 0px 0px 10px — modals, drawers */
+
+  /* Semantic spacing aliases (inset = padding, gap = between siblings) */
+  --space-inset-none: var(--space-none);
+  --space-inset-2xs:  var(--space-2xs);
+  --space-inset-xs:   var(--space-xs);
+  --space-inset-sm:   var(--space-sm);
+  --space-inset-md:   var(--space-md);
+  --space-inset-lg:   var(--space-lg);
+  --space-inset-xl:   var(--space-xl);
+  --space-inset-2xl:  var(--space-2xl);
+  --space-inset-3xl:  var(--space-3xl);
+  --space-inset-4xl:  var(--space-4xl);
+  --space-gap-none:   var(--space-none);
+  --space-gap-2xs:    var(--space-2xs);
+  --space-gap-xs:     var(--space-xs);
+  --space-gap-sm:     var(--space-sm);
+  --space-gap-md:     var(--space-md);
+  --space-gap-lg:     var(--space-lg);
+  --space-gap-xl:     var(--space-xl);
+  --space-gap-2xl:    var(--space-2xl);
+  --space-gap-3xl:    var(--space-3xl);
+  --space-gap-4xl:    var(--space-4xl);
+
+  /* Semantic radius aliases per DESIGN_TOKENS.md naming */
+  --radius-control:   var(--radius-md);     /* 8px — inputs, selects, checkboxes */
+  --radius-pill:      var(--radius-full);   /* 9999px — tags, chips */
+
+  /* Icon sizes */
+  --icon-size-sm:     16px;
+  --icon-size-md:     20px;
+  --icon-size-lg:     24px;
+}
+
+/* Dark mode aliases — propagate to --color-* forms */
+[data-theme="dark"], .dark {
+  --color-surface-default:  var(--surface-default);
+  --color-surface-subtle:   var(--surface-subtle);
+  --color-surface-raised:   var(--surface-raised);
+  --color-surface-overlay:  var(--surface-overlay);
+  --color-border-default:   var(--border-default);
+  --color-border-subtle:    var(--border-subtle);
+  --color-text-primary:     var(--text-primary);
+  --color-text-secondary:   var(--text-secondary);
+  --color-text-tertiary:    var(--text-tertiary);
+
+  /* Dark elevation scale — LucentUI: inset top highlight + border glow, never dark shadows */
+  --elevation-0: none;
+  --elevation-1: inset 0 1px 0 rgba(255,255,255,0.05);
+  --elevation-2: var(--elevation-raised);   /* inset 0 1px 0 rgba(255,255,255,0.08) + purple glow */
+  --elevation-3: inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(255,255,255,0.08);
+  --elevation-4: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(255,255,255,0.10);
+  --elevation-5: var(--elevation-overlay);  /* inset 0 1px 0 rgba(255,255,255,0.12) + strong glow */
+}

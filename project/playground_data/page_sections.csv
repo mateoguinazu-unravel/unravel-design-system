@@ -1,0 +1,12 @@
+id,section_type,collection_id,title,subtitle,display_order,card_style,bg_style,is_active,created_at,updated_at
+c977d95d-cf1d-4ab0-bb87-8c1f295298f7,video_hotels,paris-escapes,Boutique Escapes in Paris,Handpicked luxury stays,5,video,default,True,2026-04-13T10:13:21.445747+00:00,2026-04-13T10:13:21.445747+00:00
+51154ad9-b8bf-4a94-868c-a15f5bbd59f1,fab_deals,wellness-offers,Wellness & Spa,Relax and rejuvenate,6,fab_deal,brand_subtle,True,2026-04-13T10:13:21.445747+00:00,2026-04-13T10:13:21.445747+00:00
+05425c01-f7bb-4104-b701-41412301fc85,video_hotels,london-escapes,Boutique Escapes in London,Handpicked luxury stays,8,video,default,True,2026-04-13T10:13:21.445747+00:00,2026-04-13T10:13:21.445747+00:00
+d3b3fc48-a5d4-425b-b7db-1bac42f7182b,mood_stays,mood-matched,Mood-Matched Stays,Find your perfect vibe,9,prebooking,default,True,2026-04-13T10:13:21.445747+00:00,2026-04-13T10:13:21.445747+00:00
+522fe260-a3fa-4b95-8fa5-5edad2859867,aide,aide-section,Ask Aide anything...,Powered by AI,10,aide,brand_dark,True,2026-04-13T10:13:21.445747+00:00,2026-04-13T10:13:21.445747+00:00
+f97b934e-b53f-4195-8d96-94e18b71d2f6,hotel_deals,trending-maldives,Trending Luxury Getaways,Maldives finest resorts,7,expandable,default,True,2026-04-13T10:13:21.445747+00:00,2026-04-13T10:13:21.445747+00:00
+a9400952-5206-42a5-b6d3-f57a753b2a79,fab_deals,fashion-offers,Fashion & Retail,Shopping deals with your FAB card,8,fab_deal,brand_subtle,True,2026-04-13T11:19:16.555309+00:00,2026-04-13T11:19:16.555309+00:00
+54221acb-a407-4829-8efb-2c0c8d74fcc8,fab_deals,dining-offers,Dining Offers,Top restaurant deals with your FAB card,1,fab_deal,brand_subtle,True,2026-04-13T10:13:21.445747+00:00,2026-04-13T10:13:21.445747+00:00
+06479c09-fb0d-4911-822b-4cf89b2d9c7e,hotel_deals,most-booked-me,Most Booked Hotels This Week,Top-rated stays in the Middle East,2,expandable,default,True,2026-04-13T10:13:21.445747+00:00,2026-04-13T10:13:21.445747+00:00
+b52690f9-49f0-4a59-a6db-e0ab6bd4c61e,fab_deals,entertainment-offers,Entertainment & Experiences,Attractions and events near you,3,fab_deal,brand_subtle,True,2026-04-13T10:13:21.445747+00:00,2026-04-13T10:13:21.445747+00:00
+6a82e643-f4b2-4aec-9ed3-20d489852dac,destination_deals,deals-by-destination,Today's Best Deals,Luxury European stays,4,ticket,brand_subtle,True,2026-04-13T10:13:21.445747+00:00,2026-04-13T10:13:21.445747+00:00

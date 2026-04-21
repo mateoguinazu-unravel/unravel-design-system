@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Roboto',sans-serif; background:#f9fafb; padding:16px; }
+h3 { font-size:10px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px; }
+.radius-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+.radius-item { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.radius-box { width:48px; height:48px; background:#5239ed; }
+.rlabel { font-size:9px; color:#6b7280; text-align:center; }
+.rval { font-size:8px; color:#9ca3af; text-align:center; }
+
+.elev-row { display:flex; gap:16px; flex-wrap:wrap; }
+.elev-item { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.elev-box { width:72px; height:56px; background:#fff; border-radius:8px; }
+.elev-label { font-size:9px; color:#6b7280; text-align:center; }
+.elev-spec { font-size:8px; color:#9ca3af; text-align:center; max-width:80px; line-height:1.3; }
+</style></head><body>
+<h3>Border Radius</h3>
+<div class="radius-row">
+  <div class="radius-item"><div class="radius-box" style="border-radius:0"></div><div class="rlabel">none</div><div class="rval">0px</div></div>
+  <div class="radius-item"><div class="radius-box" style="border-radius:4px"></div><div class="rlabel">xs</div><div class="rval">4px</div></div>
+  <div class="radius-item"><div class="radius-box" style="border-radius:6px"></div><div class="rlabel">sm</div><div class="rval">6px</div></div>
+  <div class="radius-item"><div class="radius-box" style="border-radius:8px"></div><div class="rlabel">md</div><div class="rval">8px</div></div>
+  <div class="radius-item"><div class="radius-box" style="border-radius:12px"></div><div class="rlabel">lg ★</div><div class="rval">12px</div></div>
+  <div class="radius-item"><div class="radius-box" style="border-radius:16px"></div><div class="rlabel">xl</div><div class="rval">16px</div></div>
+  <div class="radius-item"><div class="radius-box" style="border-radius:24px"></div><div class="rlabel">3xl</div><div class="rval">24px</div></div>
+  <div class="radius-item"><div class="radius-box" style="border-radius:9999px"></div><div class="rlabel">full</div><div class="rval">pill</div></div>
+</div>
+
+<h3>White-label Radius Overrides</h3>
+<div class="radius-row" style="margin-bottom:20px">
+  <div class="radius-item">
+    <div style="background:#5239ed;width:80px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center">
+      <span style="font-family:'Albert Sans',sans-serif;font-size:11px;font-weight:700;color:#fff">Unravel</span>
+    </div><div class="rval">12px (default)</div>
+  </div>
+  <div class="radius-item">
+    <div style="background:#006fcf;width:80px;height:36px;border-radius:3px;display:flex;align-items:center;justify-content:center">
+      <span style="font-family:'Albert Sans',sans-serif;font-size:11px;font-weight:700;color:#fff">Amex</span>
+    </div><div class="rval">0–4px (sharp)</div>
+  </div>
+  <div class="radius-item">
+    <div style="background:#1db954;width:80px;height:36px;border-radius:9999px;display:flex;align-items:center;justify-content:center">
+      <span style="font-family:'Albert Sans',sans-serif;font-size:11px;font-weight:700;color:#fff">Tawuniya</span>
+    </div><div class="rval">24–32px / pill</div>
+  </div>
+  <div class="radius-item">
+    <div style="background:#0f0f14;width:80px;height:36px;border-radius:12px;border:1px solid #c9a84c;display:flex;align-items:center;justify-content:center">
+      <span style="font-family:'Albert Sans',sans-serif;font-size:11px;font-weight:700;color:#c9a84c">Etihad</span>
+    </div><div class="rval">12px + dark</div>
+  </div>
+</div>
+
+<h3>Elevation / Shadow</h3>
+<div class="elev-row">
+  <div class="elev-item">
+    <div class="elev-box" style="border:1px solid #e5e7eb"></div>
+    <div class="elev-label">Default</div>
+    <div class="elev-spec">No shadow</div>
+  </div>
+  <div class="elev-item">
+    <div class="elev-box" style="box-shadow:0px 6px 24px 0px rgba(11,12,21,0.10)"></div>
+    <div class="elev-label">Raised</div>
+    <div class="elev-spec">6/24 rgba(11,12,21,0.10)</div>
+  </div>
+  <div class="elev-item">
+    <div class="elev-box" style="box-shadow:0px 0px 10px 0px rgba(0,0,0,0.15)"></div>
+    <div class="elev-label">Overlay</div>
+    <div class="elev-spec">0/10 rgba(0,0,0,0.15)</div>
+  </div>
+  <div class="elev-item">
+    <div class="elev-box" style="background:#1a1d2e;box-shadow:inset 0 1px 0 rgba(255,255,255,0.08),0 4px 20px rgba(82,57,237,0.12)"></div>
+    <div class="elev-label">Dark (LucentUI)</div>
+    <div class="elev-spec">Top-edge white glow</div>
+  </div>
+</div>
+</body></html>

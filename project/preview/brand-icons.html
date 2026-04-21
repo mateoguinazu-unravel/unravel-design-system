@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Roboto',sans-serif; background:#fff; padding:16px; }
+.section-title { font-size:10px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; }
+.grid { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.icon-item { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px; border:1px solid #f3f4f6; border-radius:6px; width:64px; cursor:pointer; transition:background .1s; }
+.icon-item:hover { background:#f9fafb; }
+.icon-item img { width:24px; height:24px; }
+.icon-item .name { font-size:8px; color:#9ca3af; text-align:center; line-height:1.2; }
+.size-demo { display:flex; gap:12px; align-items:flex-end; margin-bottom:12px; }
+.size-item { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.size-label { font-size:9px; color:#6b7280; }
+</style></head><body>
+
+<div class="section-title">Travel & Maps</div>
+<div class="grid">
+  <div class="icon-item"><img src="../assets/icons/maps-travel/location-pin.svg"><div class="name">location</div></div>
+  <div class="icon-item"><img src="../assets/icons/maps-travel/map.svg"><div class="name">map</div></div>
+  <div class="icon-item"><img src="../assets/icons/maps-travel/plane.svg"><div class="name">plane</div></div>
+  <div class="icon-item"><img src="../assets/icons/maps-travel/luggage.svg"><div class="name">luggage</div></div>
+  <div class="icon-item"><img src="../assets/icons/maps-travel/compass.svg"><div class="name">compass</div></div>
+  <div class="icon-item"><img src="../assets/icons/maps-travel/hotel.svg"><div class="name">hotel</div></div>
+  <div class="icon-item"><img src="../assets/icons/maps-travel/beach.svg"><div class="name">beach</div></div>
+  <div class="icon-item"><img src="../assets/icons/maps-travel/star.svg"><div class="name">star</div></div>
+  <div class="icon-item"><img src="../assets/icons/maps-travel/bed.svg"><div class="name">bed</div></div>
+</div>
+
+<div class="section-title">General UI</div>
+<div class="grid">
+  <div class="icon-item"><img src="../assets/icons/general/search.svg"><div class="name">search</div></div>
+  <div class="icon-item"><img src="../assets/icons/general/arrow.svg"><div class="name">arrow</div></div>
+  <div class="icon-item"><img src="../assets/icons/general/close.svg"><div class="name">close</div></div>
+  <div class="icon-item"><img src="../assets/icons/general/filter.svg"><div class="name">filter</div></div>
+  <div class="icon-item"><img src="../assets/icons/general/heart.svg"><div class="name">heart</div></div>
+  <div class="icon-item"><img src="../assets/icons/general/share.svg"><div class="name">share</div></div>
+  <div class="icon-item"><img src="../assets/icons/general/calendar.svg"><div class="name">calendar</div></div>
+  <div class="icon-item"><img src="../assets/icons/general/user.svg"><div class="name">user</div></div>
+  <div class="icon-item"><img src="../assets/icons/general/star-filled.svg"><div class="name">star-filled</div></div>
+  <div class="icon-item"><img src="../assets/icons/finance/price-tag.svg"><div class="name">price-tag</div></div>
+</div>
+
+<div class="section-title">Icon Sizes</div>
+<div class="size-demo">
+  <div class="size-item"><img src="../assets/icons/general/search.svg" style="width:16px;height:16px"><div class="size-label">16px</div></div>
+  <div class="size-item"><img src="../assets/icons/general/search.svg" style="width:20px;height:20px"><div class="size-label">20px</div></div>
+  <div class="size-item"><img src="../assets/icons/general/search.svg" style="width:24px;height:24px"><div class="size-label">24px ★</div></div>
+  <div class="size-item"><img src="../assets/icons/general/search.svg" style="width:32px;height:32px"><div class="size-label">32px</div></div>
+</div>
+
+<div style="font-size:10px;color:#9ca3af;margin-top:4px">
+  Outlined SVG icons. Default stroke ~1.5–2px at 24×24px. Color via CSS <code style="background:#f3f4f6;padding:1px 4px;border-radius:3px">filter</code> or inject <code>fill</code>/<code>stroke</code> directly.
+  Full library: 180+ general icons + 45 travel icons in Figma.
+</div>
+</body></html>

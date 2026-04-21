@@ -1,0 +1,10 @@
+id,destination_id,city,country,country_code,country_flag,region,display_order,is_active,hero_image,created_at
+160ab9ce-c14a-46ae-917a-1d473e2009df,4a92b315-a62d-4faf-9ee4-705bb640e43b,Dubai,UAE,AE,🇦🇪,Middle East,1,True,,2026-04-13T09:52:17.252407+00:00
+319ecb4a-4aeb-40cd-88c0-92830ce9eb87,456ce365-afe5-4134-8b32-26afdcb9fd37,Abu Dhabi,UAE,AE,🇦🇪,Middle East,2,True,,2026-04-13T09:52:17.252407+00:00
+d3c610d2-3db5-4a88-a245-68fead0ea772,ab56de9b-0571-4b70-9e7f-7f2ed00e2069,Mecca,Saudi Arabia,SA,🇸🇦,Middle East,3,True,,2026-04-13T09:52:17.252407+00:00
+aa8628fb-897c-4e8e-809d-669520500f20,3a9f9469-86a6-4583-89c8-6fc2238c6d06,London,United Kingdom,GB,🇬🇧,Europe,4,True,,2026-04-13T09:52:17.252407+00:00
+b4f0cba4-4fb7-4772-bca6-00cbeff78f78,db785f65-8268-438d-81af-0b702e018fde,Ras Al Khaimah,UAE,AE,🇦🇪,Middle East,5,True,,2026-04-13T09:52:17.252407+00:00
+b04c1c05-9d13-40c1-ad5e-97540bd7fde1,d717bc58-2e3e-45f4-8bb2-fcf5e6b93d68,Maldives,Maldives,MV,🇲🇻,Indian Ocean,6,True,,2026-04-13T09:52:17.252407+00:00
+0adf2dbf-9733-4fd5-8152-71657c2de073,391a1fba-e6c3-4749-8309-bf6e4233cfbf,Istanbul,Turkey,TR,🇹🇷,Europe,7,True,,2026-04-13T09:52:17.252407+00:00
+38bb02b7-2152-4ae3-81b1-6f323135f522,c2e27517-725b-4065-83a8-f204c5985be7,Bangkok,Thailand,TH,🇹🇭,Southeast Asia,8,True,,2026-04-13T09:52:17.252407+00:00
+d185c0f6-7409-4519-8d71-90cfcf97c140,7b5c7906-f65a-4d13-a890-e487fe783289,Paris,France,FR,🇫🇷,Europe,9,True,,2026-04-13T09:52:17.252407+00:00

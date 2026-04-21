@@ -1,0 +1,96 @@
+{
+  "name": "lucent-ui",
+  "version": "0.46.0",
+  "description": "An AI-first React component library with machine-readable manifests.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles": "./dist/index.css",
+    "./devtools": {
+      "types": "./dist/devtools.d.ts",
+      "import": "./dist/devtools.js",
+      "require": "./dist/devtools.cjs"
+    }
+  },
+  "bin": {
+    "lucent-ui": "./dist-cli/cli/entry.js",
+    "lucent-mcp": "./dist-server/server/index.js",
+    "lucent-mcp-http": "./dist-server/server/http.js",
+    "lucent-mcp-admin": "./dist-server/server/admin.js",
+    "lucent-manifest": "./dist-cli/cli/index.js"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "dist-server",
+    "dist-cli"
+  ],
+  "scripts": {
+    "dev": "vite --config vite.dev.config.ts",
+    "build": "vite build",
+    "build:server": "tsc -p server/tsconfig.json",
+    "build:cli": "tsc -p cli/tsconfig.json && cp cli/template.manifest.json dist-cli/cli/template.manifest.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "tsc --noEmit && pnpm build && pnpm build:server && pnpm build:cli",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm prepublishOnly && changeset publish"
+  },
+  "keywords": [
+    "react",
+    "component-library",
+    "design-system",
+    "mcp",
+    "ai"
+  ],
+  "homepage": "https://lucentui.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rozina-hudson/lucent-ui"
+  },
+  "author": "Rozina Szogyenyi",
+  "license": "MIT",
+  "packageManager": "pnpm@10.30.3",
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.30.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^25.3.3",
+    "@types/react": "^18.3.28",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "@vitest/ui": "^4.0.18",
+    "jsdom": "^29.0.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.1",
+    "vite-plugin-dts": "^4.5.4",
+    "vitest": "^4.0.18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "better-sqlite3": "^12.9.0",
+    "zod": "^4.3.6"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "better-sqlite3",
+      "esbuild"
+    ]
+  }
+}
